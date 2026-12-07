@@ -1487,16 +1487,20 @@
               <svg class="icone" aria-hidden="true"><use href="#i-erro"/></svg>
               <div class="faixa-texto"><p></p></div>
             </div>
+            <!-- Abas do personagem (issue #124): montadas por personagens.js; o erro de validação abre a aba do campo. -->
+            <div class="per-com-abas">
+            <div data-per-abas></div>
             <form class="per-formulario" data-per-formulario novalidate></form>
             <div class="per-barra-salvar" data-per-barra-salvar>
               <button type="button" class="botao secundario" data-ir-vista="midia-personagens">Cancelar</button>
               <button type="button" class="botao primario" data-per-salvar>Salvar</button>
             </div>
-            <section class="per-secao per-secao-historico" data-per-historico aria-labelledby="per-titulo-historico" hidden>
+            <section class="per-secao per-painel per-secao-historico" data-per-historico id="per-painel-historico" role="tabpanel" aria-labelledby="per-aba-historico" tabindex="0" hidden>
               <h4 class="per-secao-titulo" id="per-titulo-historico">Histórico de versões</h4>
               <p class="nota">Cada mudança na identidade cria uma versão; nenhuma é apagada. Voltar para uma versão cria a próxima.</p>
               <ol class="per-historico" data-per-versoes></ol>
             </section>
+            </div>
           </section>
 
           <!-- Rodapé do painel (issue #59): no fluxo, depois de toda tela, montado por rodape.js
@@ -2082,6 +2086,40 @@
         </div>
       </div>
 
+      <!-- Issue #124: dois componentes novos do Design System (ap-exemplo-campo e ap-opcoes-prontas),
+           usados primeiro no formulário de Mídia › Personagens. Comportamento em personagens.js. -->
+      <h3 class="titulo-bloco" id="exemplo-do-campo">Exemplo do campo e opções prontas</h3>
+      <div class="grade-componente">
+        <div class="campo per-campo">
+          <div class="campo-cabecalho">
+            <label for="ex-pecas">Peças da roupa</label>
+            <span class="exemplo-campo">
+              <span class="com-dica"><button type="button" class="botao terciario so-icone compacto" aria-label="Exemplo do campo Peças da roupa" aria-expanded="false" aria-controls="ex-exemplo-pecas"><svg class="icone" aria-hidden="true"><use href="#i-info"/></svg></button><span class="dica" aria-hidden="true">Exemplo do campo Peças da roupa</span></span>
+              <div class="exemplo-campo-painel" id="ex-exemplo-pecas" hidden>
+                <p class="exemplo-campo-titulo">Por exemplo</p>
+                <ul><li>camisa polo lisa e calça chino</li><li>macacão de trabalho liso com bolsos</li></ul>
+                <p class="exemplo-campo-titulo">Não use</p>
+                <ul><li>marca, logotipo ou estampa com letras</li><li>negação ("sem", "não", "nunca"): o modelo de imagem desenha o que for citado</li></ul>
+              </div>
+            </span>
+          </div>
+          <input id="ex-pecas" autocomplete="off" value="camisa polo lisa e calça chino">
+          <div class="opcoes-prontas" role="group" aria-label="Opções prontas para Peças da roupa">
+            <span class="opcoes-prontas-titulo" aria-hidden="true">Opções prontas:</span>
+            <button type="button" class="botao secundario compacto" data-pronta-alvo="ex-pecas" data-pronta-valor="camiseta de algodão liso e calça jeans">Casual</button>
+            <button type="button" class="botao secundario compacto" data-pronta-alvo="ex-pecas" data-pronta-valor="camisa social lisa, blazer e calça de alfaiataria">Social</button>
+            <button type="button" class="botao secundario compacto" data-pronta-alvo="ex-pecas" data-pronta-valor="macacão de trabalho liso com bolsos">Uniforme de trabalho</button>
+          </div>
+        </div>
+        <div>
+          <ul class="nota">
+            <li><strong>Exemplo do campo:</strong> botão só de ícone (informação), ao lado do rótulo, com dica e nome acessível "Exemplo do campo &lt;rótulo&gt;". Abre, logo abaixo do rótulo e sem sobrepor nada, "Por exemplo" e "Não use" (pessoa real, marca, estampa com letras, negação no texto que vai ao modelo de imagem). <code>aria-expanded</code> e <code>aria-controls</code>; Enter e Espaço alternam; Esc fecha e deixa o foco no botão. Some para quem só lê.</li>
+            <li><strong>Opções prontas:</strong> grupo com nome ("Opções prontas para &lt;rótulo&gt;") de botões secundários compactos que preenchem o campo e levam o foco a ele; o editor continua escrevendo. Quebram em linhas no celular, com área de toque de 44 px.</li>
+            <li>Painel: <code>ap-exemplo-campo</code> e <code>ap-opcoes-prontas</code> em <code>bibliotecas/ui</code>, com as mesmas declarações de <code>.campo-cabecalho</code>, <code>.exemplo-campo</code> e <code>.opcoes-prontas</code> desta página (o teste <code>exemplo-campo.spec.ts</code> compara). Em uso no formulário do <a href="#vista-midia-personagens" data-ir-vista="midia-personagens">personagem</a>.</li>
+          </ul>
+        </div>
+      </div>
+
       <h3 class="titulo-bloco" id="navegacao">Navegação</h3>
       <p class="nota">Cada componente tem um lugar fixo no Apollo, coerente com a taxonomia de módulos do <code>02_DESIGN.md</code>.</p>
       <div class="rolagem-tabela">
@@ -2091,7 +2129,7 @@
           <tbody>
             <tr><th scope="row">Menu vertical</th><td data-rotulo="Onde">Menu lateral do painel: módulos (Início, Conteúdo, Mídia, Administração) e seus itens.</td><td data-rotulo="Regra">Módulo com itens é um botão que expande; o item ativo tem fundo de seleção, contorno e peso 600, e o módulo que o contém fica em 600. Recolhível no desktop (só ícones, com dica); gaveta no celular.</td></tr>
             <tr><th scope="row">Menu horizontal</th><td data-rotulo="Onde">Itens de um módulo no topo da tela quando o menu lateral está recolhido ou numa tela ampla de módulo; nesta página, as seções no topo.</td><td data-rotulo="Regra">De 2 a 5 itens do mesmo nível, com <code>aria-current="page"</code>; acima disso, vira menu suspenso.</td></tr>
-            <tr><th scope="row">Abas</th><td data-rotulo="Onde">Partes de uma mesma tela: Fonte, Conteúdo e Checagem na revisão estreita.</td><td data-rotulo="Regra">Não trocam de rota nem de item de menu; setas trocam a aba.</td></tr>
+            <tr><th scope="row">Abas</th><td data-rotulo="Onde">Partes de uma mesma tela: Fonte, Conteúdo e Checagem na revisão estreita; as sete partes do personagem em Mídia › Personagens (issue #124), que quebram em linhas no celular.</td><td data-rotulo="Regra">Não trocam de rota nem de item de menu; setas trocam a aba.</td></tr>
             <tr><th scope="row">Menu suspenso</th><td data-rotulo="Onde">Ações de um objeto (Regenerar, Mais ações) e menu do usuário (perfil, tema, sair).</td><td data-rotulo="Regra">Ações, não navegação principal; destrutiva por último, separada.</td></tr>
             <tr><th scope="row">Breadcrumb</th><td data-rotulo="Onde">Barra superior do painel, em todas as telas.</td><td data-rotulo="Regra">Mesmo caminho do menu e da rota: módulo (texto) / item (link) / tela interna (atual, <code>aria-current="page"</code>).</td></tr>
           </tbody>

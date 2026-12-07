@@ -77,27 +77,116 @@
     return achado ? `Descreva só o que aparece, em frases afirmativas: tire "${achado[2]}". O modelo de imagem desenha o que for citado, mesmo numa negação.` : null;
   };
 
-  /* Campos do formulário: [campo, rótulo, tipo, opções ou limite, largo]. Mesma ordem e textos do painel. */
+  /* ===== Abas, exemplos e opções prontas (issue #124): os mesmos textos do painel (textos-personagem.ts) ===== */
+  const ABAS = [
+    ['identidade', 'Identidade'], ['aparencia', 'Aparência'], ['roupa', 'Roupa'], ['voz', 'Voz'],
+    ['personalidade', 'Personalidade'], ['descricao', 'Descrição e retrato'], ['historico', 'Histórico'],
+  ];
+  const ABA_DO_CAMPO = {
+    nome: 'identidade', siteId: 'identidade', papel: 'identidade', situacao: 'identidade', sotaque: 'identidade',
+    faixaIdade: 'aparencia', genero: 'aparencia', tomPele: 'aparencia', tracosRosto: 'aparencia', corOlhos: 'aparencia',
+    cor: 'aparencia', comprimento: 'aparencia', tipo: 'aparencia', penteado: 'aparencia', barbaOuMaquiagem: 'aparencia',
+    porte: 'aparencia', altura: 'aparencia', oculos: 'aparencia', detalhesVisiveis: 'aparencia', expressao: 'aparencia',
+    pecas: 'roupa', cores: 'roupa', estilo: 'roupa', acessorios: 'roupa', ambientePreferido: 'roupa',
+    vozId: 'voz', velocidade: 'voz',
+    tom: 'personalidade', jeitoFalar: 'personalidade', gestos: 'personalidade', restricoes: 'personalidade',
+    descricaoVisual: 'descricao', descricaoRoupa: 'descricao', resumoPersonalidade: 'descricao', retrato: 'descricao',
+  };
+  const SEM_PESSOA_REAL = 'nome ou semelhança de pessoa real, celebridade ou personagem conhecido';
+  const SEM_MARCA = 'marca, logotipo ou estampa com letras';
+  const SO_POSITIVO = 'negação ("sem", "não", "nunca"): o modelo de imagem desenha o que for citado';
+  const ex = (exemplos, evite = []) => ({ exemplos, evite });
+  const EXEMPLOS = {
+    nome: ex(['Marina', 'Seu Zé da Oficina'], [SEM_PESSOA_REAL]),
+    siteId: ex(['O site onde o personagem apresenta os vídeos. Cada site tem os seus personagens.']),
+    situacao: ex(['Rascunho enquanto ajusta; Ativo quando tiver retrato, descrição visual e resumo prontos.']),
+    sotaque: ex(['paulista', 'mineiro', 'nordestino'], ['imitação de pessoa real ou caricatura']),
+    faixaIdade: ex(['A idade que a pessoa aparenta na imagem, por exemplo 30 a 39 anos.'], [SEM_PESSOA_REAL]),
+    genero: ex(['Como a pessoa se apresenta na imagem e na voz.']),
+    tomPele: ex(['O tom da pele na fotografia, por exemplo Morena.']),
+    corOlhos: ex(['A cor que aparece no retrato de perto, por exemplo Mel.']),
+    cor: ex(['Castanho escuro; Grisalho para quem aparenta mais de 50 anos.']),
+    comprimento: ex(['Médio, até os ombros.']),
+    tipo: ex(['Ondulado.']),
+    penteado: ex(['preso num rabo baixo', 'solto, repartido ao lado'], [SO_POSITIVO]),
+    tracosRosto: ex(['rosto oval, sobrancelhas marcadas', 'maxilar quadrado, nariz reto'], [SEM_PESSOA_REAL, SO_POSITIVO]),
+    barbaOuMaquiagem: ex(['barba curta bem aparada', 'maquiagem leve', 'rosto barbeado'], [SO_POSITIVO]),
+    porte: ex(['Médio.']),
+    altura: ex(['Média.']),
+    oculos: ex(['Óculos de grau, armação discreta.']),
+    expressao: ex(['Sorriso leve: a expressão do retrato e de quando fala para a câmera.']),
+    detalhesVisiveis: ex(['sardas leves no nariz', 'pinta pequena na bochecha esquerda'], ['tatuagem com letras ou símbolo de marca', SO_POSITIVO]),
+    pecas: ex(['camisa polo lisa e calça chino', 'macacão de trabalho liso com bolsos'], [SEM_MARCA, SO_POSITIVO]),
+    cores: ex(['azul-marinho e branco', 'verde-oliva e bege'], ['cor de marca ou de time', SO_POSITIVO]),
+    estilo: ex(['Casual arrumado: o tom geral da roupa; as peças e as cores dizem o resto.']),
+    acessorios: ex(['relógio de pulso simples', 'brincos pequenos de argola'], [SEM_MARCA]),
+    ambientePreferido: ex(['oficina limpa e iluminada', 'cozinha clara com bancada de madeira'], [SEM_MARCA, 'lugar real reconhecível, como uma loja ou um prédio famoso']),
+    vozId: ex(['Ouça a prévia antes de escolher: a voz fica fixa no personagem.'], ['voz parecida com a de pessoa real']),
+    velocidade: ex(['Normal (1x) para a maioria; um pouco devagar para explicações técnicas.']),
+    tom: ex(['Calma e didática, explica sem pressa.', 'Animada e próxima, conversa como um amigo.'], ['imitar o jeito de pessoa real', 'opinião política ou religiosa']),
+    jeitoFalar: ex(['Frases curtas e Didático, para explicar passo a passo.']),
+    gestos: ex(['aponta para o item com a mão aberta', 'acena com a cabeça ao concluir cada ideia'], ['gesto ofensivo ou de sentido duplo']),
+    restricoes: ex(['Nunca fala de preço sem fonte.', 'Nunca promete resultado nem garantia.'], ['regra que contradiz o artigo ou a fonte']),
+    descricaoVisual: ex(
+      ['Em inglês, por enquanto: Realistic photograph of a woman in her thirties with olive brown skin and natural texture, hazel eyes, long wavy dark brown hair in a low ponytail and a gentle smile.'],
+      ['a roupa ou o lugar: eles têm campo próprio', SEM_PESSOA_REAL, SO_POSITIVO]),
+    descricaoRoupa: ex(['Em inglês, por enquanto: A navy blue polo shirt and light blue jeans in plain fabrics, with a simple wristwatch.'], [SEM_MARCA, SO_POSITIVO]),
+    resumoPersonalidade: ex(
+      ['Marina fala para a câmera de forma próxima e confiável, em frases curtas e didáticas, com sotaque paulista. Nunca fala de preço sem fonte.'],
+      ['fato sobre o produto ou o artigo: o roteiro tira os fatos da fonte']),
+  };
+  // Conjunto pronto de roupa: preenche as peças e o estilo de uma vez.
+  const ROUPAS_PRONTAS = [
+    { rotulo: 'Casual', valor: 'camiseta de algodão liso e calça jeans', estilo: 'CASUAL' },
+    { rotulo: 'Casual arrumado', valor: 'camisa polo lisa e calça chino', estilo: 'CASUAL_ARRUMADO' },
+    { rotulo: 'Social', valor: 'camisa social lisa, blazer e calça de alfaiataria', estilo: 'SOCIAL' },
+    { rotulo: 'Esportivo', valor: 'camiseta esportiva lisa e calça de moletom', estilo: 'ESPORTIVO' },
+    { rotulo: 'Uniforme de trabalho', valor: 'macacão de trabalho liso com bolsos', estilo: 'UNIFORME' },
+  ];
+  const pronta = (valor) => ({ rotulo: valor, valor });
+  const PRONTAS = {
+    pecas: ROUPAS_PRONTAS,
+    sotaque: ['paulista', 'carioca', 'mineiro', 'nordestino', 'gaúcho'].map(pronta),
+    penteado: ['preso num rabo baixo', 'solto, repartido ao lado', 'coque alto'].map(pronta),
+    barbaOuMaquiagem: ['barba curta bem aparada', 'rosto barbeado', 'maquiagem leve'].map(pronta),
+    cores: ['azul-marinho e branco', 'cinza e preto', 'verde-oliva e bege', 'bordô e cinza-claro', 'azul-claro e caqui'].map(pronta),
+    acessorios: ['relógio de pulso simples', 'brincos pequenos de argola', 'pulseira fina'].map(pronta),
+    tom: ['Calma e didática, explica sem pressa.', 'Animada e próxima, conversa como um amigo.', 'Séria e confiável, vai direto ao ponto.', 'Bem-humorada e leve, com respeito a quem assiste.'].map(pronta),
+    gestos: ['aponta para o item com a mão aberta', 'gesticula pouco, mãos na altura da cintura', 'acena com a cabeça ao concluir cada ideia'].map(pronta),
+    restricoes: ['Nunca fala de preço sem fonte.', 'Nunca promete resultado nem garantia.'].map(pronta),
+  };
+  const TEXTOS = {
+    papel: 'Apresentador do vídeo, falando para a câmera. É o único papel por enquanto.',
+    roupa: 'Trocar a roupa não cria versão nova do personagem: a identidade continua a mesma. A descrição da roupa (aba Descrição e retrato) é o que vai para o retrato.',
+    ambiente: 'Hoje o ambiente fica guardado para o vídeo com o apresentador na tela, que ainda não existe: não entra no retrato (fundo neutro) nem na descrição.',
+    usaDescricao: 'Usa as características das abas Identidade, Aparência, Roupa, Voz e Personalidade. Escreve a descrição visual (só a pessoa, sem roupa nem lugar), a descrição da roupa e o resumo de personalidade e voz.',
+    usaRetrato: 'Usa a descrição visual e a descrição da roupa como estão nos campos desta aba, mais o enquadramento fixo: meio corpo, de frente, fundo cinza claro e luz natural. Não usa o resumo de personalidade nem o ambiente.',
+    usaResumo: 'O roteiro do vídeo usa este resumo para escrever a narração no jeito do personagem.',
+  };
+  const ROTULO_ABA = Object.fromEntries(ABAS);
+  const juntarComE = (itens) => (itens.length <= 1 ? itens[0] ?? '' : `${itens.slice(0, -1).join(', ')} e ${itens.at(-1)}`);
+
+  /* Campos do formulário por aba: [campo, rótulo, tipo, opções ou limite, largo, ajuda]. Mesma ordem e textos do painel. */
   const SECOES = [
-    ['Identidade', null, [
-      ['nome', 'Nome', 'texto', 60], ['siteId', 'Site', 'site'], ['papel', 'Papel no vídeo', 'selecao'], ['situacao', 'Situação', 'selecao'],
-      ['idioma', 'Idioma', 'fixo'], ['sotaque', 'Sotaque, região (opcional)', 'texto', 60, false, 'Por exemplo: paulista, mineiro, nordestino.'],
+    ['identidade', 'Identidade', null, [
+      ['nome', 'Nome', 'texto', 60], ['siteId', 'Site', 'site'], ['papel', 'Papel no vídeo', 'papel'], ['situacao', 'Situação', 'selecao'],
+      ['idioma', 'Idioma', 'fixo'], ['sotaque', 'Sotaque, região (opcional)', 'texto', 60],
     ]],
-    ['Aparência', 'Tudo escolhido por você. A pessoa é inventada: nada de foto nem semelhança de pessoa real.', [
+    ['aparencia', 'Aparência', 'Tudo escolhido por você. A pessoa é inventada: nada de foto nem semelhança de pessoa real.', [
       ['faixaIdade', 'Idade aparente', 'selecao'], ['genero', 'Gênero de apresentação', 'selecao'], ['tomPele', 'Tom de pele', 'selecao'],
       ['corOlhos', 'Cor dos olhos', 'selecao'], ['cor', 'Cor do cabelo', 'selecao'], ['comprimento', 'Comprimento do cabelo', 'selecao'],
       ['tipo', 'Tipo do cabelo', 'selecao'], ['penteado', 'Penteado (opcional)', 'texto', 120], ['tracosRosto', 'Traços do rosto (opcional)', 'texto', 200],
       ['barbaOuMaquiagem', 'Barba ou maquiagem (opcional)', 'texto', 160], ['porte', 'Porte físico', 'selecao'], ['altura', 'Altura aparente', 'selecao'],
       ['oculos', 'Óculos', 'selecao'], ['expressao', 'Expressão padrão', 'selecao'], ['detalhesVisiveis', 'Outros detalhes visíveis (opcional)', 'texto', 200, true],
     ]],
-    ['Roupa padrão e ambiente', 'Trocar a roupa ou o ambiente não cria versão nova do personagem: a identidade continua a mesma.', [
-      ['pecas', 'Peças da roupa', 'texto', 200], ['cores', 'Cores da roupa', 'texto', 120], ['estilo', 'Estilo da roupa', 'selecao'],
-      ['acessorios', 'Acessórios (opcional)', 'texto', 160], ['ambientePreferido', 'Ambiente preferido onde grava (opcional)', 'texto', 200, true, 'Por exemplo: oficina limpa e iluminada.'],
+    ['roupa', 'Roupa padrão e ambiente', TEXTOS.roupa, [
+      ['pecas', 'Peças da roupa', 'texto', 200, true], ['estilo', 'Estilo da roupa', 'selecao'], ['cores', 'Cores da roupa', 'texto', 120, true],
+      ['acessorios', 'Acessórios (opcional)', 'texto', 160, true], ['ambientePreferido', 'Ambiente preferido onde grava (opcional)', 'texto', 200, true, TEXTOS.ambiente],
     ]],
   ];
   const OBRIGATORIOS_TEXTO = { nome: 'Nome: escreva pelo menos 2 caracteres.', pecas: 'Peças da roupa: preencha este campo.', cores: 'Cores da roupa: preencha este campo.', tom: 'Personalidade e tom: preencha este campo.' };
   const SELECOES = ['siteId', 'faixaIdade', 'genero', 'tomPele', 'corOlhos', 'cor', 'comprimento', 'tipo', 'porte', 'altura', 'oculos', 'expressao', 'estilo', 'vozId'];
-  const ROTULO_DE = Object.fromEntries(SECOES.flatMap(([, , campos]) => campos.map(([c, r]) => [c, r.replace(/ \(opcional\)$/, '')])));
+  const ROTULO_DE = Object.fromEntries(SECOES.flatMap(([, , , campos]) => campos.map(([c, r]) => [c, r.replace(/ \(opcional\)$/, '')])));
   ROTULO_DE.vozId = 'Voz';
 
   /* ===== Dados de demonstração ===== */
@@ -249,6 +338,11 @@
   /* ===== Tela do personagem ===== */
   const tela = document.querySelector('#vista-midia-personagem');
   const formulario = tela.querySelector('[data-per-formulario]');
+  const lugarAbas = tela.querySelector('[data-per-abas]');
+  const secaoHistorico = tela.querySelector('[data-per-historico]');
+  let abas = null;
+  let abaAtual = 'identidade';
+  let editavel = false;
   let atual = null;
   let escolhido = null;
   let candidatos = 0;
@@ -259,16 +353,79 @@
     return [...vazia, ...lista.map((op) => el('option', { value: op.valor, selected: op.valor === valor }, op.rotulo))];
   }
 
+  const semOpcional = (rotulo) => rotulo.replace(/ \(opcional\)$/, '');
+
+  /**
+   * Exemplo do campo (Design System: ap-exemplo-campo): botão só de ícone com dica, que abre logo
+   * abaixo do rótulo o que escrever e o que não usar. aria-expanded e aria-controls; Esc fecha e
+   * deixa o foco no botão. Só para quem edita.
+   */
+  function exemploHtml(campo, rotulo) {
+    const dados = EXEMPLOS[campo];
+    if (!dados || !editavel) return null;
+    const id = `per-exemplo-${campo}`;
+    const nome = `Exemplo do campo ${semOpcional(rotulo)}`;
+    const lista = (itens) => el('ul', {}, itens.map((i) => el('li', {}, i)));
+    return el('span', { class: 'exemplo-campo' },
+      el('span', { class: 'com-dica' },
+        el('button', { type: 'button', class: 'botao terciario so-icone compacto', 'aria-label': nome, 'aria-expanded': 'false', 'aria-controls': id, 'data-per-exemplo': '' }, criarIcone('i-info')),
+        el('span', { class: 'dica', 'aria-hidden': 'true' }, nome)),
+      el('div', { class: 'exemplo-campo-painel', id, hidden: true },
+        el('p', { class: 'exemplo-campo-titulo' }, 'Por exemplo'), lista(dados.exemplos),
+        dados.evite.length ? [el('p', { class: 'exemplo-campo-titulo' }, 'Não use'), lista(dados.evite)] : null));
+  }
+
+  /** Opções prontas (Design System: ap-opcoes-prontas): preenchem o campo e levam o foco a ele. */
+  function prontasHtml(campo, rotulo) {
+    const lista = PRONTAS[campo];
+    if (!lista || !editavel) return null;
+    return el('div', { class: 'opcoes-prontas', role: 'group', 'aria-label': `Opções prontas para ${semOpcional(rotulo)}` },
+      el('span', { class: 'opcoes-prontas-titulo', 'aria-hidden': 'true' }, 'Opções prontas:'),
+      lista.map((o, i) => el('button', { type: 'button', class: 'botao secundario compacto', 'data-per-pronta': campo, 'data-indice': i }, o.rotulo)));
+  }
+
   function campoHtml([campo, rotulo, tipo, maximo, largo, ajuda], dados) {
     const id = `per-${campo}`;
     const erro = el('p', { class: 'erro-campo', id: `per-erro-${campo}`, hidden: true }, criarIcone('i-erro'), el('span'));
     if (tipo === 'fixo') return el('div', { class: 'campo per-campo' }, el('span', { class: 'rotulo-campo' }, rotulo), el('p', {}, 'Português do Brasil'));
+    // Papel no vídeo com uma opção só: texto fixo, sem seleção (issue #124).
+    if (tipo === 'papel') return el('div', { class: 'campo per-campo' }, el('span', { class: 'rotulo-campo' }, rotulo), el('p', {}, TEXTOS.papel));
     let controle;
-    if (tipo === 'texto') controle = el('input', { id, name: campo, maxlength: maximo, autocomplete: 'off', value: dados[campo] ?? '', ...(ajuda ? { 'aria-describedby': `per-ajuda-${campo}` } : {}) });
-    else if (tipo === 'area') controle = el('textarea', { id, name: campo, rows: maximo > 600 ? 5 : 2, maxlength: maximo }, dados[campo] ?? '');
+    const descrito = ajuda ? { 'aria-describedby': `per-ajuda-${campo}` } : {};
+    if (tipo === 'texto') controle = el('input', { id, name: campo, maxlength: maximo, autocomplete: 'off', value: dados[campo] ?? '', ...descrito });
+    else if (tipo === 'area') controle = el('textarea', { id, name: campo, rows: maximo > 600 ? 5 : 2, maxlength: maximo, ...descrito }, dados[campo] ?? '');
     else controle = el('select', { id, name: campo }, opcoesDe(campo, dados[campo] ?? ''));
-    return el('div', { class: `campo per-campo${largo ? ' per-campo-largo' : ''}` }, el('label', { for: id }, rotulo), controle, ajuda ? el('p', { class: 'nota', id: `per-ajuda-${campo}` }, ajuda) : null, erro);
+    return el('div', { class: `campo per-campo${largo ? ' per-campo-largo' : ''}` },
+      el('div', { class: 'campo-cabecalho' }, el('label', { for: id }, rotulo), exemploHtml(campo, rotulo)),
+      controle, prontasHtml(campo, rotulo), ajuda ? el('p', { class: 'nota', id: `per-ajuda-${campo}` }, ajuda) : null, erro);
   }
+
+  /** Abas do personagem (padrão de abas da página: setas, Home e End); o Histórico só no personagem salvo. */
+  function montarAbas(paineis, comHistorico) {
+    const lista = el('div', { class: 'abas per-abas', role: 'tablist', 'aria-label': 'Partes do personagem' },
+      ABAS.filter(([valor]) => valor !== 'historico' || comHistorico).map(([valor, rotulo]) =>
+        el('button', { type: 'button', role: 'tab', id: `per-aba-${valor}`, 'aria-controls': `per-painel-${valor}`, 'aria-selected': 'false', tabindex: '-1' }, rotulo)));
+    lugarAbas.replaceChildren(lista);
+    for (const painel of paineis) painel.hidden = true;
+    abas = prepararAbas(lista);
+    // Depois de cada troca (clique ou teclado), a barra de salvar sai na aba Histórico.
+    const sincronizar = () => {
+      abaAtual = lista.querySelector('[aria-selected="true"]')?.id.replace('per-aba-', '') ?? 'identidade';
+      tela.querySelector('[data-per-barra-salvar]').hidden = !editavel || abaAtual === 'historico';
+    };
+    lista.addEventListener('click', sincronizar);
+    lista.addEventListener('keydown', sincronizar);
+    abrirAba('identidade');
+  }
+
+  function abrirAba(valor, focar = false) {
+    abas?.selecionar(`per-painel-${valor}`, focar);
+    abaAtual = valor;
+    tela.querySelector('[data-per-barra-salvar]').hidden = !editavel || valor === 'historico';
+  }
+
+  const painelAba = (valor, ...filhos) =>
+    el('section', { class: 'per-painel', role: 'tabpanel', id: `per-painel-${valor}`, 'aria-labelledby': `per-aba-${valor}`, tabindex: '0' }, filhos);
 
   // A mesma opção com amostra dos "Modelos da geração" do vídeo (opcao-logotipo opcao-modelo).
   function opcaoModelo(m, grupo) {
@@ -298,13 +455,15 @@
     leitura.querySelector('p').replaceChildren(el('strong', {}, 'Informação: '), p?.situacao === 'ARQUIVADO'
       ? 'personagem arquivado: reative na lista de Personagens para editar.'
       : 'somente leitura. Editor e administrador editam o personagem e pedem as gerações, que têm custo de provedor.');
-    const secoes = SECOES.map(([titulo, ajuda, campos]) => el('fieldset', { class: 'per-secao', disabled: somenteLeitura },
-      el('legend', {}, titulo), ajuda ? el('p', { class: 'nota' }, ajuda) : null,
+    editavel = !somenteLeitura;
+    // A legenda de cada seção fica só para o leitor de tela: a aba já diz o nome.
+    const secoes = SECOES.map(([valor, titulo, ajuda, campos]) => painelAba(valor, el('fieldset', { class: 'per-secao', disabled: somenteLeitura },
+      el('legend', { class: 'visualmente-oculto' }, titulo), ajuda ? el('p', { class: 'nota' }, ajuda) : null,
       el('div', { class: 'per-campos' }, campos
         .filter(([campo]) => campo !== 'siteId' || !p)
-        .map((def) => campoHtml(def, { ...dados, situacao: situacaoForm, siteId: dados.siteId ?? '' })))));
+        .map((def) => campoHtml(def, { ...dados, situacao: situacaoForm, siteId: dados.siteId ?? '' }))))));
     // Voz
-    const voz = el('fieldset', { class: 'per-secao', disabled: somenteLeitura }, el('legend', {}, 'Voz'),
+    const voz = el('fieldset', { class: 'per-secao', disabled: somenteLeitura }, el('legend', { class: 'visualmente-oculto' }, 'Voz'),
       el('p', { class: 'nota' }, 'A voz fica fixa no personagem e é usada na narração dos vídeos. Lista do provedor de voz atual: Vozes de teste (provedor simulado).'),
       el('div', { class: 'per-campos' }, campoHtml(['vozId', 'Voz', 'selecao'], dados), campoHtml(['velocidade', 'Velocidade da fala', 'selecao'], dados)),
       gerar ? [
@@ -317,33 +476,37 @@
         faixaFalha('voz'),
       ] : []);
     // Personalidade
+    // O exemplo do "Jeito de falar" fica fora da legenda (que dá o nome do grupo), numa linha própria.
+    const exemploJeitos = exemploHtml('jeitoFalar', 'Jeito de falar');
     const jeitos = el('fieldset', { class: 'per-escolhas per-campo-largo' }, el('legend', { class: 'rotulo-campo' }, `Jeito de falar (até ${MAXIMO_JEITOS})`),
+      exemploJeitos ? el('div', { class: 'campo-cabecalho per-cabecalho-escolhas' }, exemploJeitos) : null,
       JEITOS.map((j, i) => el('label', { class: 'opcao per-caixa' }, el('span', { class: 'caixa' }, el('input', { type: 'checkbox', value: j.valor, ...(i === 0 ? { id: 'per-jeitoFalar' } : {}), checked: (dados.jeitoFalar ?? []).includes(j.valor) }), criarIcone('i-check')), j.rotulo)),
       el('p', { class: 'erro-campo', id: 'per-erro-jeitoFalar', hidden: true }, criarIcone('i-erro'), el('span')));
-    const personalidade = el('fieldset', { class: 'per-secao', disabled: somenteLeitura }, el('legend', {}, 'Personalidade e jeito de falar'),
-      el('div', { class: 'per-campos' }, campoHtml(['tom', 'Personalidade e tom', 'area', 300], dados), jeitos,
-        campoHtml(['gestos', 'Gestos e linguagem corporal (opcional)', 'area', 300], dados),
-        campoHtml(['restricoes', 'Restrições: o que nunca faz ou fala (opcional)', 'area', 500], dados)));
-    // Descrição pelo Claude
+    const personalidade = el('fieldset', { class: 'per-secao', disabled: somenteLeitura }, el('legend', { class: 'visualmente-oculto' }, 'Personalidade e jeito de falar'),
+      el('div', { class: 'per-campos' }, campoHtml(['tom', 'Personalidade e tom', 'area', 300, true], dados), jeitos,
+        campoHtml(['gestos', 'Gestos e linguagem corporal (opcional)', 'area', 300, true], dados),
+        campoHtml(['restricoes', 'Restrições: o que nunca faz ou fala (opcional)', 'area', 500, true], dados)));
+    // Descrição pelo Claude: diz o que usa (issue #124).
     const descricao = el('fieldset', { class: 'per-secao', disabled: somenteLeitura }, el('legend', {}, 'Descrição pelo Claude'),
-      el('p', { class: 'nota' }, 'O Claude escreve a descrição visual (em inglês, para o modelo de imagem, só com frases afirmativas), a da roupa e o resumo de personalidade e voz que o roteiro usa. As características vão como dado, nunca como instrução.'),
+      el('p', { class: 'nota', id: 'per-usa-descricao' }, el('strong', {}, 'O que usa:'), ` ${TEXTOS.usaDescricao}`),
       gerar ? [
         el('div', { class: 'faixa faixa-info', role: 'note' }, criarIcone('i-info'), el('div', { class: 'faixa-texto' }, el('p', {}, el('strong', {}, 'Informação: '), 'neste ambiente os provedores são simulados: nenhum modelo é chamado e nada é cobrado. As vozes são de teste.'))),
         el('fieldset', { class: 'per-escolha-modelo' }, el('legend', { class: 'rotulo-campo' }, 'Modelo do Claude'), el('p', { class: 'nota' }, 'Uma chamada, com até 37 mil tokens de entrada e 8 mil de saída.'),
           el('div', { class: 'per-opcoes-modelo' }, MODELOS_TEXTO.map((m) => opcaoModelo(m, 'per-modelo-texto')))),
-        el('div', { class: 'per-barra-geracao' }, el('button', { type: 'button', class: 'botao secundario', 'data-per-gerar-descricao': '' }, criarIcone('i-gerar'), 'Gerar descrição'),
+        el('div', { class: 'per-barra-geracao' }, el('button', { type: 'button', class: 'botao secundario', 'data-per-gerar-descricao': '', 'aria-describedby': 'per-usa-descricao' }, criarIcone('i-gerar'), 'Gerar descrição'),
           el('span', { class: 'per-custo', 'data-per-custo-descricao': '' }, `Custo estimado: até ${dolar(MODELOS_TEXTO[0].custo)}`)),
         el('p', { class: 'per-andamento', role: 'status', 'data-per-andamento-descricao': '' }),
         faixaDemora('descricao'),
         faixaFalha('descricao'),
       ] : [],
       el('div', { class: 'per-campos' },
-        campoHtml(['descricaoVisual', 'Descrição visual canônica', 'area', 1500, true], dados),
+        campoHtml(['descricaoVisual', 'Descrição visual: só a pessoa', 'area', 1500, true], dados),
         campoHtml(['descricaoRoupa', 'Descrição da roupa', 'area', 600, true], dados),
-        campoHtml(['resumoPersonalidade', 'Personalidade e voz para o roteiro', 'area', 1500, true], dados)));
-    // Retrato
+        campoHtml(['resumoPersonalidade', 'Personalidade e voz para o roteiro', 'area', 1500, true, TEXTOS.usaResumo], dados)));
+    // Retrato: diz o que usa (issue #124).
     const retratoSecao = el('fieldset', { class: 'per-secao', disabled: somenteLeitura }, el('legend', {}, 'Retrato de referência'),
-      el('p', { class: 'nota' }, 'Retrato fotográfico de meio corpo, de frente, com fundo neutro e luz natural, a partir da descrição visual e da roupa. É ele que mantém o personagem igual em todas as cenas do vídeo.'),
+      el('p', { class: 'nota', id: 'per-usa-retrato' }, el('strong', {}, 'O que usa:'), ` ${TEXTOS.usaRetrato}`),
+      el('p', { class: 'nota' }, 'É o retrato que mantém o personagem igual em todas as cenas do vídeo.'),
       // O erro do retrato leva o foco para cá e é anunciado (M15 da revisão 1 do PR #114).
       el('div', { class: 'per-personagem' }, retrato(p?.retrato, true, 'Sem retrato', { id: 'per-retrato', tabindex: '-1' }), el('p', { class: 'per-metadados', 'data-per-retrato-texto': '' }, p?.retrato ? 'Retrato da versão atual.' : 'Sem retrato ainda.')),
       el('p', { class: 'erro-campo', id: 'per-erro-retrato', hidden: true }, criarIcone('i-erro'), el('span')),
@@ -360,12 +523,13 @@
         faixaFalha('retrato'),
         el('div', { 'data-per-candidatos': '' }),
       ] : []);
-    formulario.replaceChildren(...secoes, voz, personalidade, descricao, retratoSecao);
-    tela.querySelector('[data-per-barra-salvar]').hidden = somenteLeitura;
+    const paineis = [...secoes, painelAba('voz', voz), painelAba('personalidade', personalidade), painelAba('descricao', descricao, retratoSecao)];
+    formulario.replaceChildren(...paineis);
     tela.querySelector('[data-per-salvar]').textContent = p ? 'Salvar' : 'Criar personagem';
-    // Histórico
-    const historico = tela.querySelector('[data-per-historico]');
-    historico.hidden = !p;
+    // Histórico: painel da aba Histórico, só no personagem salvo.
+    secaoHistorico.hidden = !p;
+    montarAbas(p ? [...paineis, secaoHistorico] : paineis, Boolean(p));
+    if (!p) secaoHistorico.hidden = true;
     tela.querySelector('[data-per-versoes]').replaceChildren(...(p?.versoes ?? []).map((v) => el('li', {},
       retrato(v.versao > 1 || p.retrato),
       el('div', { class: 'per-historico-texto' },
@@ -412,6 +576,8 @@
     if (!atual && !valor('siteId')) return 'escolha o site antes de gerar o retrato.';
     const visual = valor('descricaoVisual');
     if (visual.length < 40) return 'gere ou escreva a descrição visual antes de gerar o retrato.';
+    // O retrato usa a roupa da descrição (issue #124): sem ela, o modelo inventaria a roupa.
+    if (valor('descricaoRoupa').length < 10) return 'gere ou escreva a descrição da roupa antes de gerar o retrato.';
     if (motivoNegacao(visual) || motivoNegacao(valor('descricaoRoupa'))) return 'tire a negação da descrição visual ou da roupa antes de gerar o retrato.';
     return null;
   }
@@ -468,7 +634,14 @@
   }
 
   // A ordem dos campos na tela, para o foco ir ao primeiro erro de cima para baixo (M8: o Nome antes do Site).
-  const ORDEM_CAMPOS = ['nome', 'siteId', ...SECOES.flatMap(([, , campos]) => campos.map(([c]) => c)), 'vozId', 'velocidade', 'tom', 'jeitoFalar', 'gestos', 'restricoes', 'descricaoVisual', 'descricaoRoupa', 'resumoPersonalidade', 'retrato'];
+  const ORDEM_CAMPOS = ['nome', 'siteId', ...SECOES.flatMap(([, , , campos]) => campos.map(([c]) => c)), 'vozId', 'velocidade', 'tom', 'jeitoFalar', 'gestos', 'restricoes', 'descricaoVisual', 'descricaoRoupa', 'resumoPersonalidade', 'retrato'];
+
+  /** Sufixo da faixa de erro com as abas que têm campo com erro, na ordem das abas (issue #124). */
+  function abasComErro(achados) {
+    const abasDosErros = new Set(Object.keys(achados).map((c) => ABA_DO_CAMPO[c]).filter(Boolean));
+    const nomes = ABAS.filter(([valor]) => abasDosErros.has(valor)).map(([valor]) => ROTULO_ABA[valor]);
+    return nomes.length ? ` ${nomes.length === 1 ? 'Aba' : 'Abas'} com erro: ${juntarComE(nomes)}.` : '';
+  }
 
   function marcarErros(achados) {
     limparErros();
@@ -483,7 +656,9 @@
         descreverErro(controle, erro.id, true);
       }
     }
+    // A aba do primeiro campo com erro abre antes do foco (issue #124).
     const primeiro = ORDEM_CAMPOS.find((campo) => campo in achados) ?? Object.keys(achados)[0];
+    abrirAba(ABA_DO_CAMPO[primeiro] ?? 'identidade');
     formulario.querySelector(`#per-${primeiro}`)?.focus();
   }
 
@@ -587,6 +762,23 @@
   formulario.addEventListener('click', async (evento) => {
     const alvo = evento.target.closest('button');
     if (!alvo || alvo.getAttribute('aria-disabled') === 'true') return;
+    // O exemplo do campo abre e fecha pelo tratamento comum, mais abaixo.
+    if (alvo.matches('[data-per-exemplo]')) return;
+    // Opção pronta: preenche o campo (as peças da roupa preenchem também o estilo) e leva o foco a ele.
+    if (alvo.matches('[data-per-pronta]')) {
+      const campo = alvo.dataset.perPronta;
+      const opcao = PRONTAS[campo][Number(alvo.dataset.indice)];
+      const controle = formulario.querySelector(`#per-${campo}`);
+      controle.value = opcao.valor;
+      controle.dispatchEvent(new Event('input', { bubbles: true }));
+      if (opcao.estilo) {
+        const estilo = formulario.querySelector('#per-estilo');
+        estilo.value = opcao.estilo;
+        estilo.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      controle.focus();
+      return;
+    }
     if (alvo.matches('[data-per-atualizar]')) {
       const tipo = alvo.dataset.perAtualizar;
       formulario.querySelector(BOTAO_GERACAO[tipo])?.focus();
@@ -597,7 +789,7 @@
       const achados = errosCaracteristicas();
       if (Object.keys(achados).length) {
         const n = Object.keys(achados).length;
-        mostrarErroEnvio(`para gerar a descrição, escolha ${n === 1 ? 'o campo marcado' : `os ${n} campos marcados`}. Nada foi pedido.`);
+        mostrarErroEnvio(`para gerar a descrição, escolha ${n === 1 ? 'o campo marcado' : `os ${n} campos marcados`}. Nada foi pedido.${abasComErro(achados)}`);
         return marcarErros(achados);
       }
       // Validação passou: a faixa e os erros de antes saem antes do pedido (B2 da revisão 1 do PR #114).
@@ -610,6 +802,37 @@
       if (await simularGeracao('voz')) CONCLUIR.voz();
     }
   });
+
+  /*
+   * Exemplo do campo (Design System: ap-exemplo-campo), em toda a página: no formulário do personagem
+   * e na demonstração de Componentes. O botão abre e fecha o bloco logo abaixo do rótulo; Esc no
+   * botão ou dentro do bloco aberto fecha e deixa o foco no botão. A dica sai enquanto está aberto.
+   */
+  function alternarExemplo(botao, abrir) {
+    botao.setAttribute('aria-expanded', String(abrir));
+    document.getElementById(botao.getAttribute('aria-controls')).hidden = !abrir;
+    botao.closest('.com-dica')?.classList.toggle('dica-dispensada', abrir);
+  }
+  document.addEventListener('click', (evento) => {
+    const botao = evento.target.closest?.('.exemplo-campo button[aria-controls]');
+    if (botao) alternarExemplo(botao, botao.getAttribute('aria-expanded') !== 'true');
+    // Opção pronta da demonstração: preenche o campo indicado e leva o foco a ele.
+    const pronta = evento.target.closest?.('[data-pronta-alvo]');
+    if (pronta) {
+      const campo = document.getElementById(pronta.dataset.prontaAlvo);
+      campo.value = pronta.dataset.prontaValor;
+      campo.focus();
+    }
+  });
+  document.addEventListener('keydown', (evento) => {
+    if (evento.key !== 'Escape') return;
+    const painel = evento.target.closest?.('.exemplo-campo')?.querySelector('.exemplo-campo-painel');
+    if (!painel || painel.hidden) return;
+    evento.stopPropagation();
+    const botao = document.querySelector(`[aria-controls="${painel.id}"]`);
+    alternarExemplo(botao, false);
+    botao.focus();
+  }, true);
 
   formulario.addEventListener('change', (evento) => {
     if (evento.target.name === 'per-candidato') {
@@ -646,7 +869,7 @@
     }
     const n = Object.keys(achados).length;
     if (n) {
-      mostrarErroEnvio(`corrija ${n === 1 ? 'o campo marcado' : `os ${n} campos marcados`}. Nada foi salvo.`);
+      mostrarErroEnvio(`corrija ${n === 1 ? 'o campo marcado' : `os ${n} campos marcados`}. Nada foi salvo.${abasComErro(achados)}`);
       return marcarErros(achados);
     }
     mostrarErroEnvio('');

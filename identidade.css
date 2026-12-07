@@ -759,6 +759,20 @@ details[open] > summary .icone-expandir { transform: rotate(180deg); }
 .contador-aba:not(:empty) { padding: 0 var(--ap-espaco-1); border: var(--idv-borda-largura) solid currentColor; border-radius: var(--ap-raio-pequeno); font-size: var(--ap-texto-legenda); font-variant-numeric: tabular-nums; }
 .painel-aba { padding-top: var(--ap-espaco-3); color: var(--ap-texto-secundario); }
 
+/* ===== Exemplo do campo e opções prontas (issue #124; Design System: .ap-campo-cabecalho,
+   .ap-exemplo-campo e .ap-opcoes-prontas de bibliotecas/ui/src/estilos.css, mesmas declarações;
+   o teste exemplo-campo.spec.ts compara). O rótulo e o botão de informação na mesma linha; o
+   exemplo aberto ocupa a linha toda logo abaixo do rótulo, no fluxo, sem sobrepor nada. ===== */
+.campo-cabecalho { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ap-espaco-1); min-inline-size: 0; }
+.exemplo-campo { display: contents; }
+.exemplo-campo-painel { display: grid; flex: 1 1 100%; gap: var(--ap-espaco-1); padding: var(--ap-espaco-2) var(--ap-espaco-3); border: var(--ap-borda-largura) solid var(--ap-borda); border-radius: var(--ap-raio); background: var(--ap-superficie-sutil); color: var(--ap-texto-secundario); font-size: var(--ap-texto-auxiliar); font-weight: 400; }
+.exemplo-campo-painel[hidden] { display: none; }
+.exemplo-campo-titulo { margin: 0; color: var(--ap-texto); font-weight: 600; }
+.exemplo-campo-painel ul { margin: 0; padding-inline-start: var(--ap-espaco-4); list-style: disc; }
+.opcoes-prontas { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ap-espaco-1) var(--ap-espaco-2); min-inline-size: 0; }
+.opcoes-prontas-titulo { color: var(--ap-texto-secundario); font-size: var(--ap-texto-legenda); }
+/* ===== Fim de Exemplo do campo e opções prontas ===== */
+
 /* Faixas de aviso: tipo dito em texto, ícone e fundo; nunca faixa lateral colorida. */
 .faixa {
   display: grid;
@@ -2896,6 +2910,15 @@ dialog::backdrop { background: var(--idv-fundo-dialogo); }
 .per-barra-salvar { display: flex; flex-wrap: wrap; gap: var(--ap-espaco-2); justify-content: flex-end; align-items: center; }
 /* A barra de salvar e o histórico na mesma largura do formulário (S9 da revisão 1 do PR #114). */
 .per-barra-salvar, .per-secao-historico { max-width: 60rem; }
+/* Abas do personagem (issue #124): as sete abas na largura do formulário; quebram em linhas quando
+   não cabem (celular), cada uma com a largura do próprio rótulo. Só o painel da aba aberta aparece. */
+.per-com-abas { display: grid; gap: var(--ap-espaco-4); min-width: 0; }
+.per-abas { flex-wrap: wrap; max-width: 60rem; }
+.per-abas [role="tab"] { flex: 1 1 auto; min-width: min-content; }
+.per-painel { display: grid; gap: var(--ap-espaco-6); min-width: 0; }
+.per-painel[hidden] { display: none; }
+/* Exemplo do "Jeito de falar": linha própria logo abaixo da legenda, fora dela. */
+.per-cabecalho-escolhas { flex: 1 1 100%; }
 
 @container area (max-width: 47.99rem) {
   .per-acoes-tela { flex: 1 1 100%; justify-items: stretch; }
