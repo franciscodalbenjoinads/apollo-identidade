@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 8 157 28" role="img" aria-labelledby="titulo-logo-all-mono-claro">
+  <title id="titulo-logo-all-mono-claro">Apollo</title>
+  <!-- Monocromático: os dois L ficam na mesma cor do resto e a leitura "ALL" desaparece. -->
+  <g fill="#161616" transform="translate(-4.4167 4.6667) scale(1.08333)">
+    <path d="M5 28 13.8 4h4.4L27 28h-4.6L16 10.55 9.6 28z"/>
+    <path d="M7.5 22.26 22.5 16.5v3L7.5 25.26z"/>
+  </g>
+  <g transform="translate(35.33 35) scale(1.1828) translate(-39.5 -35)">
+    <path fill="#161616" d="M39.5 35 46.32 16.4h3L56.14 35h-3.62L47.82 22.18 43.12 35zm3.9-7.1h8.8v3h-8.8z"/>
+    <g fill="none" stroke="#161616" stroke-width="3.4">
+      <path d="M60.34 35V18.1h4.4a4.9 4.9 0 0 1 0 9.8h-4.4M99.24 16.4v16.9h8.6M112.04 16.4v16.9h8.6"/>
+      <circle cx="83.94" cy="25.7" r="7.9"/>
+      <circle cx="131.74" cy="25.7" r="7.9"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,71 @@
+/*
+ * Base do Design System Apollo (ADR-015): o que o painel e a página de identidade aplicam igual
+ * a todo documento. Só usa tokens de tokens.css; nenhum valor visual literal.
+ * - Fontes: família, corpo e entrelinha da interface. As @font-face continuam em cada lado, porque o
+ *   arquivo da fonte vem de lugares diferentes (pacote @fontsource no painel, fontes/ na identidade).
+ * - Movimento reduzido: as durações --ap-duracao* vão a zero em tokens.css.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--ap-superficie-pagina);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  color: var(--ap-texto);
+  font-family: var(--ap-fonte);
+  font-size: var(--ap-texto-corpo);
+  line-height: var(--ap-entrelinha-ui);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+figure,
+dl,
+dd,
+ol,
+ul,
+blockquote {
+  margin: 0;
+}
+
+ol,
+ul {
+  padding: 0;
+}
+
+img {
+  display: block;
+  max-inline-size: 100%;
+  height: auto;
+}
+
+input,
+button,
+summary,
+select,
+textarea {
+  font: inherit;
+}
+
+a {
+  color: var(--ap-link);
+}
+
+/* Anel de foco único: neutro, igual em todos os controles, inclusive no perigo. */
+:focus-visible {
+  outline: var(--ap-foco-largura) solid var(--ap-foco);
+  outline-offset: var(--ap-foco-afastamento);
+}

@@ -1,0 +1,237 @@
+/*
+ * Tokens do Design System Apollo (ADR-015; valores e contraste em 02_DESIGN.md §2.1).
+ * Único arquivo do repositório que define token --ap-* e valor visual literal (cor, sombra,
+ * medida). O painel e a página de identidade carregam este mesmo arquivo por apollo-ui.css.
+ * Componentes usam só os tokens semânticos (--ap-superficie, --ap-texto...).
+ *
+ * Temas: os dois usam os mesmos nomes e trocam só os valores.
+ * - claro: raiz, .tema-claro (painel) e [data-tema="claro"] (identidade);
+ * - escuro: .tema-escuro (painel) e [data-tema="escuro"] (identidade).
+ * O bloco escuro vem depois do claro: na raiz com .tema-escuro ou data-tema="escuro", vale o escuro.
+ */
+
+:root {
+  /* Tipografia */
+  --ap-fonte: "Inter Variable", system-ui, sans-serif;
+  --ap-fonte-marca: "Space Grotesk", var(--ap-fonte);
+  --ap-fonte-mono: ui-monospace, Consolas, monospace;
+  --ap-texto-legenda: 0.75rem; /* 12 */
+  --ap-texto-auxiliar: 0.8125rem; /* 13 */
+  --ap-texto-corpo: 0.875rem; /* 14: densidade de painel */
+  --ap-texto-leitura: 1rem; /* 16: leitura do artigo */
+  --ap-texto-secao: 1.125rem; /* 18 */
+  --ap-texto-pagina: 1.375rem; /* 22 */
+  --ap-texto-marca: clamp(1.75rem, 2.6vw, 2rem);
+  --ap-entrelinha-ui: 1.5;
+  --ap-entrelinha-leitura: 1.7;
+  --ap-entrelinha-marca: 1.15;
+
+  /* Espaço (base 4) */
+  --ap-espaco-1: 0.25rem;
+  --ap-espaco-2: 0.5rem;
+  --ap-espaco-3: 0.75rem;
+  --ap-espaco-4: 1rem;
+  --ap-espaco-5: 1.25rem;
+  --ap-espaco-6: 1.5rem;
+  --ap-espaco-8: 2rem;
+  --ap-espaco-10: 2.5rem;
+  --ap-espaco-12: 3rem;
+  --ap-espaco-16: 4rem;
+  --ap-espaco-24: 6rem;
+
+  /* Raio: nada acima de 12 */
+  --ap-raio-pequeno: 2px;
+  --ap-raio: 4px;
+  --ap-raio-painel: 0;
+  --ap-raio-dialogo: 6px;
+
+  /* Borda, foco e ícone */
+  --ap-borda-largura: 1px;
+  /* Anel de foco único: neutro, 2 px, afastado 2 px do controle. */
+  --ap-foco-largura: 2px;
+  --ap-foco-afastamento: 2px;
+  --ap-tamanho-icone: 1rem;
+  /* Mesmo valor de --ap-tamanho-icone com o nome usado na biblioteca do painel; os dois se
+     unificam quando o ícone migrar para o Design System (issue #48). */
+  --ap-icone: var(--ap-tamanho-icone);
+  --ap-icone-pequeno: 0.75rem;
+
+  /* Layout */
+  --ap-altura-controle: 2.25rem; /* 36 */
+  --ap-altura-controle-compacto: 1.75rem;
+  --ap-area-toque: 2.75rem; /* 44 */
+  --ap-largura-menu: 14.5rem; /* 232 */
+  --ap-largura-menu-recolhido: 3.5rem;
+  --ap-altura-topo: 3.5rem; /* 56 */
+  /* Deslocamento do cabeçalho fixo da página abaixo do topo do shell */
+  --ap-topo-shell: var(--ap-altura-topo);
+  /* Altura do cabeçalho fixo da página, publicada pela diretiva apCabecalhoFixo */
+  --ap-altura-cabecalho-pagina: 0px;
+  --ap-altura-progresso: 2px;
+  --ap-avatar-24: 1.5rem;
+  --ap-avatar-32: 2rem;
+  --ap-avatar-40: 2.5rem;
+  --ap-largura-formulario: 23rem;
+  --ap-largura-toast: 26rem;
+  --ap-largura-dialogo: 32rem;
+  --ap-largura-dialogo-amplo: 44rem;
+  --ap-esqueleto-painel: 14rem;
+  --ap-esqueleto-artigo: 24rem;
+  /* Altura mínima do logotipo de parceiro (JoinADS, 264 x 57): 28 px, para o slogan ficar legível. */
+  --ap-altura-logo-parceiro: 1.75rem;
+
+  /* Camadas */
+  --ap-z-fixo: 10;
+  --ap-z-gaveta: 40;
+  --ap-z-sobreposicao: 50;
+  --ap-z-aviso: 60;
+
+  /* Movimento */
+  --ap-duracao-rapida: 120ms;
+  --ap-duracao: 180ms;
+  --ap-curva: cubic-bezier(0.2, 0, 0, 1);
+  --ap-duracao-marca: 850ms;
+  --ap-duracao-progresso: 1.2s;
+
+  /* Reprodutor de vídeo: palco e legenda iguais nos dois temas, porque ficam sobre o vídeo. */
+  --ap-video-palco: #0D0D0D;
+  --ap-video-palco-texto: #B4B4B4;
+  --ap-legenda-fundo: rgb(0 0 0 / 0.8);
+  --ap-legenda-texto: #FFFFFF;
+}
+
+:root,
+.tema-claro,
+[data-tema="claro"] {
+  --ap-superficie-pagina: #FAFAFA;
+  --ap-superficie: #FFFFFF;
+  --ap-superficie-sutil: #F2F2F2;
+  --ap-superficie-pressionada: #DADADA;
+  --ap-borda: #E3E3E3;
+  --ap-borda-forte: #767676;
+  --ap-texto: #161616;
+  --ap-texto-secundario: #4D4D4D;
+  --ap-texto-terciario: #666666;
+  /* Verde vivo: só botão primário, barra de progresso e símbolo da marca.
+     Hover clareia e mantém 5,25:1 com o texto branco (alvo de 4,8:1 com margem); pressionado escurece. */
+  --ap-acao: #12733E;
+  --ap-acao-hover: #177C43;
+  --ap-acao-pressionado: #0A4A27;
+  --ap-acao-texto: #FFFFFF;
+  --ap-acao-sutil: #E7F4EC;
+  /* Foco neutro, igual em todos os controles, inclusive no perigo. */
+  --ap-foco: #161616;
+  --ap-perigo: #B42318;
+  --ap-perigo-hover: #C9342A;
+  --ap-perigo-pressionado: #912018;
+  --ap-perigo-texto: #FFFFFF;
+  /* Laranja de atenção com rótulo escuro: hover clareia, pressionado escurece; 3:1 com as superfícies no normal. */
+  --ap-atencao: #E46600;
+  --ap-atencao-hover: #F07A12;
+  --ap-atencao-pressionado: #D06200;
+  --ap-atencao-texto: #0A0A0A;
+  --ap-info-texto: #161616;
+  --ap-info-fundo: #F2F2F2;
+  --ap-sucesso-texto: #13693A;
+  --ap-sucesso-fundo: #EAF5EE;
+  --ap-aviso-texto: #A54500;
+  --ap-aviso-fundo: #FFF1E5;
+  --ap-erro-texto: #A32D2D;
+  --ap-erro-fundo: #FBECEC;
+
+  /* Marca. Verde do símbolo e dos "ll" do logotipo: valor de marca, fora do editor de Aparência (02_DESIGN §16). */
+  --ap-marca-simbolo: #12733E;
+  /* Logotipo de parceiro em PNG (JoinADS, rodapé): só existe a versão para fundo escuro, então no tema
+     claro ele fica numa faixa com o fundo do tema escuro (decisão provisória, 02_DESIGN §19). */
+  --ap-fundo-logo-parceiro: #0D0D0D;
+
+  /* Seleção: fundo sutil e contorno forte, sem verde vivo. */
+  --ap-superficie-realce: var(--ap-superficie-pressionada);
+  --ap-selecao-fundo: var(--ap-acao-sutil);
+  --ap-selecao-texto: var(--ap-texto);
+  --ap-selecao-contorno: var(--ap-borda-forte);
+  --ap-link: var(--ap-texto);
+  --ap-aviso-borda: var(--ap-aviso-texto);
+  --ap-erro-borda: var(--ap-erro-texto);
+  --ap-info-borda: var(--ap-borda-forte);
+  --ap-neutro-fundo: var(--ap-superficie-sutil);
+  --ap-neutro-texto: var(--ap-texto-secundario);
+  --ap-neutro-borda: var(--ap-borda-forte);
+  --ap-destaque-fonte: var(--ap-aviso-fundo);
+
+  /* Elevação: o padrão é plano; sombra só para o que flutua (menu: 2; diálogo: 3). */
+  --ap-elevacao-2: 0 8px 16px rgb(0 0 0 / 0.1);
+  --ap-elevacao-3: 0 8px 24px rgb(0 0 0 / 0.12);
+  --ap-fundo-gaveta: rgb(0 0 0 / 0.4);
+  color-scheme: light;
+}
+
+.tema-escuro,
+[data-tema="escuro"] {
+  --ap-superficie-pagina: #0D0D0D;
+  --ap-superficie: #151515;
+  --ap-superficie-sutil: #1F1F1F;
+  --ap-superficie-pressionada: #333333;
+  --ap-borda: #2B2B2B;
+  --ap-borda-forte: #6E6E6E;
+  --ap-texto: #EDEDED;
+  --ap-texto-secundario: #B4B4B4;
+  --ap-texto-terciario: #979797;
+  /* No escuro, hover e pressionado escurecem. */
+  --ap-acao: #3DD872;
+  --ap-acao-hover: #2BC263;
+  --ap-acao-pressionado: #1F9A4F;
+  --ap-acao-texto: #0A0A0A;
+  --ap-acao-sutil: #12271A;
+  --ap-foco: #EDEDED;
+  /* Perigo normal com 4,97:1 para o texto branco (alvo de 4,8:1 com margem). */
+  --ap-perigo: #CF3539;
+  --ap-perigo-hover: #B83136;
+  --ap-perigo-pressionado: #9C292D;
+  --ap-perigo-texto: #FFFFFF;
+  /* Laranja de atenção, saturado e com rótulo escuro nos dois temas: o perigo é vermelho mais escuro com rótulo
+     branco. A diferença de luminância (2,1:1 no escuro, 1,9:1 no claro), o rótulo invertido e o ícone separam
+     os dois sem depender do matiz (protanopia e deuteranopia). */
+  --ap-atencao: #FF8A1F;
+  --ap-atencao-hover: #F27A0C;
+  --ap-atencao-pressionado: #D96500;
+  --ap-atencao-texto: #0A0A0A;
+  --ap-info-texto: #EDEDED;
+  --ap-info-fundo: #1F1F1F;
+  --ap-sucesso-texto: #8FD6A6;
+  --ap-sucesso-fundo: #14221A;
+  /* Aviso e etiqueta de atenção: a mesma família do botão, num tom de texto sobre fundo tingido. */
+  --ap-aviso-texto: #FF9A42;
+  --ap-aviso-fundo: #2B1C10;
+  --ap-erro-texto: #F4A9A9;
+  --ap-erro-fundo: #2E1B1B;
+
+  --ap-marca-simbolo: #3DD872;
+  --ap-fundo-logo-parceiro: transparent;
+
+  --ap-superficie-realce: var(--ap-superficie-pressionada);
+  --ap-selecao-fundo: var(--ap-acao-sutil);
+  --ap-selecao-texto: var(--ap-texto);
+  --ap-selecao-contorno: var(--ap-borda-forte);
+  --ap-link: var(--ap-texto);
+  --ap-aviso-borda: var(--ap-aviso-texto);
+  --ap-erro-borda: var(--ap-erro-texto);
+  --ap-info-borda: var(--ap-borda-forte);
+  --ap-neutro-fundo: var(--ap-superficie-sutil);
+  --ap-neutro-texto: var(--ap-texto-secundario);
+  --ap-neutro-borda: var(--ap-borda-forte);
+  --ap-destaque-fonte: var(--ap-aviso-fundo);
+
+  --ap-elevacao-2: 0 8px 16px rgb(0 0 0 / 0.45);
+  --ap-elevacao-3: 0 8px 24px rgb(0 0 0 / 0.5);
+  --ap-fundo-gaveta: rgb(0 0 0 / 0.7);
+  color-scheme: dark;
+}
+
+/* Movimento reduzido: as transições do Design System passam a ser instantâneas. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ap-duracao-rapida: 0ms;
+    --ap-duracao: 0ms;
+  }
+}

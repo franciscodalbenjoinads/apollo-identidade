@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" role="img" aria-labelledby="titulo-favicon-meridiano-16">
+  <title id="titulo-favicon-meridiano-16">Apollo</title>
+  <rect width="16" height="16" rx="1" fill="#151515"/>
+  <g fill="#3DD872">
+    <path d="M2 15 6.5 1h3L14 15h-3L8 5.6 5 15z"/>
+    <path d="M3.5 11.48 11.6 8.37v2L3.5 13.48z"/>
+  </g>
+</svg>

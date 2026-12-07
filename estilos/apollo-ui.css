@@ -1,0 +1,11 @@
+/*
+ * Design System Apollo (ADR-015): ponto de entrada único do CSS, o mesmo arquivo no painel
+ * (aplicacoes/web/src/styles.css) e na página de identidade (docs/design/identidade/index.html).
+ * Só importa. A ordem das camadas é a do Tailwind v4 (theme, base, components, utilities), para a
+ * cascata ser a mesma nos dois lados; o CSS próprio de cada lado, fora de camada, vem por cima.
+ * As folhas de componentes (componentes/<componente>.css) entram nas fases DS-02 a DS-05 da issue #48.
+ */
+@layer theme, base, components, utilities;
+
+@import './tokens.css' layer(theme);
+@import './base.css' layer(base);
