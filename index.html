@@ -2,12 +2,12 @@
 <html lang="pt-BR" data-tema="escuro">
 <head>
   <meta charset="utf-8">
+  <meta name="claude:search" content="Página de identidade visual do Apollo: marca, cores, tipografia, componentes e telas do painel editorial, com temas claro e escuro. Navegue pelas seções e veja cada tela e componente funcionando. Guia de marca e design system.">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Identidade visual do Apollo: painel por módulos (início, conteúdo, mídia e administração), marca A + LL · Apollo, princípios, componentes e decisões de adoção.">
   <meta name="theme-color" content="#0D0D0D">
   <meta name="color-scheme" content="dark light">
   <title>Identidade visual · Apollo</title>
-  <meta name="claude:search" content="Página de identidade visual do Apollo: marca, cores, tipografia, componentes e telas do painel editorial, com temas claro e escuro. Navegue pelas seções e veja cada tela e componente funcionando. Guia de marca e design system.">
   <link rel="icon" href="marca/apollo-favicon-16.svg" type="image/svg+xml" sizes="16x16">
   <link rel="icon" href="marca/apollo-favicon.svg" type="image/svg+xml" sizes="any">
   <!-- Design System Apollo (ADR-015): o mesmo CSS do painel, linkado do repositório, sem cópia. -->
@@ -31,6 +31,8 @@
   <script src="marketplace.js" defer></script>
   <!-- Mídia › Personagens (issue #57): roda depois de identidade.js e usa os utilitários dele. -->
   <script src="personagens.js" defer></script>
+  <!-- Personagem do vídeo (issue #57, parte 2): roda depois de identidade.js e personagens.js e usa os utilitários e o ícone deles. -->
+  <script src="personagem-video.js" defer></script>
 </head>
 <body id="inicio">
   <svg class="sprite-icones" aria-hidden="true" focusable="false">
@@ -2208,6 +2210,7 @@
         <li><strong>Permissões:</strong> editor e administrador geram e baixam; o revisor assiste pela URL temporária, e "Baixar vídeo", "Baixar legenda" e "Gerar vídeo" ficam visíveis, indisponíveis e com o motivo.</li>
         <li><strong>Textos gerados</strong> (roteiro e legenda) seguem a regra de factualidade do artigo e não usam travessão, traço médio nem ponto do meio.</li>
         <li><strong>Modelos (issue #88):</strong> em todo estado com vídeo, uma linha de metadados mostra os modelos gravados ("Modelos: ... no roteiro, ... na voz e ... nas imagens das cenas. Estimativa: até US$ ..."). A escolha dos modelos (aberta no vazio, fechada em pronto e falhou com os modelos do vídeo) fica logo acima do botão de gerar: depois da explicação no vazio, do motivo da falha em falhou e dos downloads em pronto (issue #84). Está desenhada no bloco <a href="#modelos-video">Modelos da geração de vídeo</a>, que vale para esta área.</li>
+        <li><strong>Personagem (issue #57, parte 2):</strong> logo antes da escolha dos modelos, a escolha do personagem que narra o vídeo, e, em todo estado com vídeo, uma linha com quem narrou ("Apresentado por Lia, versão 3." ou "Sem personagem: voz e tom padrão."). Está desenhada no bloco <a href="#personagem-video">Personagem do vídeo</a>, que vale para esta área.</li>
       </ul>
 
       <h3 class="titulo-bloco" id="modelos-video">Modelos da geração de vídeo</h3>
@@ -2232,13 +2235,45 @@
       <ul class="regras-uso regras-compactas" role="list">
         <li><strong>Lugar:</strong> no vazio, a escolha fica aberta entre a explicação e "Gerar vídeo". Em "Gerar de novo" (pronto, depois dos downloads, issue #84) e "Tentar de novo" (falhou) ela fica fechada e começa com os modelos gravados no vídeo, com a soma deles no resumo; abrir mostra a escolha do vídeo, e o pedido sai com ela se nada mudar. Modelo do vídeo que saiu da lista volta ao padrão; vídeo antigo, sem modelos gravados, começa com os padrões. Na fila e gerando ela some, porque o vídeo já tem os modelos dele.</li>
         <li><strong>Escolha:</strong> um grupo de opções por etapa, com o nome da etapa e a base da estimativa ("Até 7 imagens, uma por cena."). Cada opção mostra o nome do modelo, a etiqueta "Padrão" no padrão do servidor (só o texto, com borda, sem fundo nem ícone), uma frase sobre o resultado e o provedor com o custo da etapa. As setas do teclado trocam a opção dentro do grupo, e Tab passa para o próximo.</li>
-        <li><strong>Custo:</strong> a soma aparece no resumo ("Custo estimado: até US$ 0,8343") e por etapa no fim, e é anunciada quando a escolha muda. "Até" é um teto de verdade, pelos limites que a geração aplica: até 7 cenas (7 imagens), 2.800 caracteres de narração (7 cenas de até 400) e o roteiro com até 44 mil tokens de entrada (contados em bytes do texto, o que vale para qualquer alfabeto) e 16 mil de saída. Uma chamada que falha e é repetida é cobrada de novo, fora do teto. Uma narração acima de 60 segundos só é recusada depois de a voz e as imagens serem pagas: o custo fica dentro do teto, mas o vídeo se perde, e é preciso gerar um vídeo novo. O custo real continua no vídeo pronto, chamada por chamada.</li>
+        <li><strong>Custo:</strong> a soma aparece no resumo ("Custo estimado: até US$ 0,8425") e por etapa no fim, e é anunciada quando a escolha muda. "Até" é um teto de verdade, pelos limites que a geração aplica: até 7 cenas (7 imagens), 2.800 caracteres de narração (7 cenas de até 400; a velocidade da fala do personagem não muda os caracteres cobrados) e o roteiro com até 48 mil tokens de entrada (contados em bytes do texto, o que vale para qualquer alfabeto, com o resumo do personagem no tamanho máximo) e 16 mil de saída. Uma chamada que falha e é repetida é cobrada de novo, fora do teto. Uma narração acima de 60 segundos só é recusada depois de a voz e as imagens serem pagas: o custo fica dentro do teto, mas o vídeo se perde, e é preciso gerar um vídeo novo. O custo real continua no vídeo pronto, chamada por chamada.</li>
         <li><strong>Padrão realista:</strong> FLUX 1.1 Pro Ultra em modo raw nas imagens (o da imagem do artigo também), MiniMax Speech 2.8 Turbo na voz e Claude Sonnet 5.5 no roteiro. O FLUX Krea Dev, mais barato, fica escolhível.</li>
         <li><strong>Pedido feito:</strong> a área mostra os modelos gravados no vídeo ("Modelos: ... no roteiro, ... na voz e ... nas imagens das cenas.") e a estimativa, também nos estados pronto e falhou.</li>
         <li><strong>Tentar de novo:</strong> o vídeo que falhou mostra o motivo na faixa vermelha, a linha dos modelos, a escolha fechada com os modelos dele e "Tentar de novo".</li>
         <li><strong>Provedor simulado:</strong> faixa de informação dizendo que nada é cobrado neste ambiente; a escolha fica gravada do mesmo jeito.</li>
-        <li><strong>Erro ao carregar:</strong> faixa vermelha com "Tentar de novo"; "Gerar vídeo" continua disponível e usa os padrões do servidor.</li>
+        <li><strong>Erro ao carregar:</strong> faixa vermelha com "Carregar de novo" (nome acessível "Carregar os modelos de novo"), que só recarrega a lista; "Gerar vídeo" continua disponível e usa os padrões do servidor. Não é "Tentar de novo", porque no vídeo que falhou esse é o nome do pedido pago.</li>
         <li><strong>Permissões:</strong> só editor e administrador escolhem (a API e o serviço também conferem). O revisor não vê a escolha, e "Gerar vídeo" fica indisponível com o motivo. A lista vem do servidor, sem chave, variável nem endereço interno.</li>
+      </ul>
+
+      <h3 class="titulo-bloco" id="personagem-video">Personagem do vídeo</h3>
+      <p class="nota">Issue #57, parte 2: antes de "Gerar vídeo", "Gerar de novo" e "Tentar de novo", quem gera escolhe o personagem do site que narra o vídeo, logo antes da escolha dos modelos, na área de vídeo. O personagem não aparece na tela (narração sem personagem visível): a voz fixa e a velocidade dele substituem a voz padrão, e o resumo de personalidade entra no roteiro como dado. Mesmo CSS e comportamento no painel (<code>revisao/personagem-video</code>, dentro da área de vídeo).</p>
+      <div class="controles-reprodutor">
+        <fieldset class="segmentado" data-estado-personagem-video>
+          <legend>Simular</legend>
+          <label><input type="radio" name="estado-personagem-video" value="vazio" checked><span>Vazio</span></label>
+          <label><input type="radio" name="estado-personagem-video" value="pedido"><span>Pedido feito</span></label>
+          <label><input type="radio" name="estado-personagem-video" value="gerar-de-novo"><span>Gerar de novo</span></label>
+          <label><input type="radio" name="estado-personagem-video" value="arquivado"><span>Personagem arquivado</span></label>
+        </fieldset>
+        <fieldset class="segmentado" data-casos-personagem-video>
+          <legend>Outros casos</legend>
+          <label><input type="radio" name="estado-personagem-video" value="arquivado-sem-padrao"><span>Arquivado, site sem padrão</span></label>
+          <label><input type="radio" name="estado-personagem-video" value="sem-ativo"><span>Site sem personagem</span></label>
+          <label><input type="radio" name="estado-personagem-video" value="carregando"><span>Carregando</span></label>
+          <label><input type="radio" name="estado-personagem-video" value="erro"><span>Erro ao carregar</span></label>
+          <label><input type="radio" name="estado-personagem-video" value="revisor"><span>Revisor</span></label>
+        </fieldset>
+      </div>
+      <div class="exemplo-area-video" data-personagem-video-exemplo></div>
+      <ul class="regras-uso regras-compactas" role="list">
+        <li><strong>Lugar:</strong> logo antes da escolha dos modelos, sem mudar o resto da área (issue #84). No vazio, aberta; em "Gerar de novo" e "Tentar de novo", fechada, com quem narra no resumo do título ("Personagem do vídeo. Lia, versão 3"). Na fila e gerando, some, porque o vídeo já tem o personagem dele.</li>
+        <li><strong>Opções:</strong> os personagens ativos do site, o padrão primeiro, com a etiqueta "Padrão do site" (só o texto, com borda, e só na versão atual dele), e "Sem personagem" por último, com a voz e o tom padrão de hoje. Cada opção mostra o retrato de referência pequeno (com texto alternativo; sem retrato, o ícone e "Sem retrato" para o leitor de tela), o nome, a versão, a voz e a velocidade da fala, com os rótulos do formulário de Mídia › Personagens ("Voz: Lively Girl. Velocidade da fala: um pouco rápida (1,1x)."). As setas do teclado trocam a opção dentro do grupo.</li>
+        <li><strong>Escolha inicial:</strong> no vazio, o padrão do site; site sem padrão, "Sem personagem". Em "Gerar de novo" e "Tentar de novo", o personagem do vídeo, na versão do vídeo, mesmo que haja uma versão mais nova (a do vídeo aparece como opção própria, "a do vídeo anterior"); vídeo sem personagem, "Sem personagem".</li>
+        <li><strong>Personagem arquivado:</strong> se o personagem do vídeo saiu da escolha (arquivado ou de volta ao rascunho), ela volta ao padrão do site; sem padrão (arquivar tira o padrão), fica em "Sem personagem". Uma faixa de informação diz o caso ("A escolha voltou para Lia, o padrão do site." ou "O site não tem personagem padrão, então a escolha ficou em "Sem personagem".") e o caminho para ativar o personagem de novo em Mídia › Personagens. A faixa fica fora do bloco, logo antes dele, porque em "Gerar de novo" e "Tentar de novo" o bloco vem fechado.</li>
+        <li><strong>Site sem personagem:</strong> só "Sem personagem", marcado, com o motivo e o caminho para Mídia › Personagens.</li>
+        <li><strong>Depois do pedido:</strong> a área mostra quem narra numa linha própria, logo depois da linha dos modelos ("Apresentado por Lia, versão 3." ou "Sem personagem: voz e tom padrão."), e o vídeo pronto diz "Narração com a voz de Lia, versão 3." abaixo do roteiro. O histórico do artigo repete o personagem e a versão no pedido e no vídeo gerado.</li>
+        <li><strong>Idioma:</strong> o editor lê e escreve em português; tudo o que vai para o público (roteiro, narração e legenda) sai em português do Brasil, e o pedido do roteiro diz isso de forma explícita, também com o resumo do personagem.</li>
+        <li><strong>Erro ao carregar:</strong> faixa vermelha com "Carregar de novo" (nome acessível "Carregar os personagens de novo"), que só recarrega a lista; gerar continua possível, e a faixa diz com qual personagem o pedido sai. Não é "Tentar de novo", porque no vídeo que falhou esse é o nome do pedido pago.</li>
+        <li><strong>Permissões:</strong> só editor e administrador escolhem (a API devolve 403 ao revisor e confere que a versão é de um personagem ativo do mesmo site e tenant). O revisor vê quem narrou na linha do vídeo e o motivo no lugar da escolha.</li>
       </ul>
 
       <h3 class="titulo-bloco" id="tabela">Tabela</h3>
@@ -2554,7 +2589,7 @@
               <th scope="row">Área de vídeo do conteúdo (02/12/2026)</th>
               <td>Reprodutor de vídeo de §4; vídeo nasce do artigo (ADR-010).</td>
               <td>Na tela do conteúdo, numa seção própria abaixo da fonte, na coluna da esquerda (até a issue #84, ficava abaixo do artigo): vazio, na fila, gerando por etapas, pronto com reprodutor e downloads, falhou com o motivo. Reprodutor portado para <code>bibliotecas/ui</code> com os tokens <code>--ap-video-palco</code>, <code>--ap-video-palco-texto</code>, <code>--ap-legenda-fundo</code> e <code>--ap-legenda-texto</code>, iguais nos dois temas.</td>
-              <td>Os mesmos estados, textos e CSS (<a href="#area-video">Área de vídeo do conteúdo</a>). A legenda gravada no vídeo usa a mesma caixa preta translúcida com texto branco do reprodutor. Desde a issue #88, a linha "Modelos: ..." aparece em todo estado com vídeo, e a escolha dos modelos (vazio, pronto e falhou) segue o bloco <a href="#modelos-video">Modelos da geração de vídeo</a>. Desde a issue #84, a revisão desta página mostra a área no lugar novo, e o painel usa o mesmo CSS das barras, do tempo e do reprodutor 9:16.</td>
+              <td>Os mesmos estados, textos e CSS (<a href="#area-video">Área de vídeo do conteúdo</a>). A legenda gravada no vídeo usa a mesma caixa preta translúcida com texto branco do reprodutor. Desde a issue #88, a linha "Modelos: ..." aparece em todo estado com vídeo, e a escolha dos modelos (vazio, pronto e falhou) segue o bloco <a href="#modelos-video">Modelos da geração de vídeo</a>. Desde a issue #84, a revisão desta página mostra a área no lugar novo, e o painel usa o mesmo CSS das barras, do tempo e do reprodutor 9:16. Desde a issue #57 (parte 2), a escolha do personagem segue o bloco <a href="#personagem-video">Personagem do vídeo</a>, com o mesmo CSS (um teste do painel compara os dois).</td>
               <td><span class="situacao">Definido nesta identidade</span>"Gerar vídeo" é secundário: a ação principal da tela continua sendo aprovar. A tela Mídia › Peças fica para a próxima entrega. Issue #84 (07/12/2026; ajuste combinado em 02/12/2026): seção própria abaixo da fonte e não uma aba "Vídeo e criativos", porque as abas do celular são as mesmas colunas do desktop (02_DESIGN §15); downloads e "Gerar de novo" em barras separadas, para caber na coluna estreita sem um botão embaixo do outro.</td>
             </tr>
             <tr>

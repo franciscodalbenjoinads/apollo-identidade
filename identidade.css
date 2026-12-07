@@ -2922,3 +2922,34 @@ dialog::backdrop { background: var(--idv-fundo-dialogo); }
 /* Só da identidade (não vai para o painel): o .campo da identidade tem largura máxima; na grade do
    personagem, cada campo ocupa a sua coluna. No painel, o ap-campo não tem largura máxima. */
 .per-campos .campo { max-width: none; }
+
+/* ===== Personagem do vídeo (issue #57, parte 2; painel: revisao/personagem-video.css) =====
+   O título fechado e aberto segue os modelos da geração (.modelos-video); cada opção é a opção com
+   amostra (.ap-opcao no painel, .opcao-logotipo na identidade), e o retrato pequeno segue o de
+   Mídia › Personagens (.per-retrato). */
+.personagem-video { display: grid; gap: var(--ap-espaco-3); }
+.personagem-video > summary { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--ap-espaco-1) var(--ap-espaco-2); min-height: var(--ap-area-toque); font-weight: 600; cursor: pointer; list-style: none; }
+.personagem-video > summary::-webkit-details-marker { display: none; }
+.personagem-video > summary:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.personagem-video > summary .icone-expandir { flex: none; transition: transform var(--ap-duracao-rapida) var(--ap-curva); }
+.personagem-video[open] > summary .icone-expandir { transform: rotate(180deg); }
+.personagem-video-resumo { color: var(--ap-texto-secundario); font-size: var(--ap-texto-auxiliar); font-weight: 400; }
+.personagem-video-corpo { display: grid; gap: var(--ap-espaco-4); }
+.personagem-video-corpo p, .personagem-video-carregando, .personagem-video-revisor p { margin: 0; }
+.personagem-video-revisor { display: grid; gap: var(--ap-espaco-2); }
+.grupo-personagem { display: grid; gap: var(--ap-espaco-2); min-width: 0; margin: 0; padding: 0; border: 0; }
+.grupo-personagem > legend, .personagem-video-titulo { margin: 0; padding: 0; font-size: var(--ap-texto-corpo); font-weight: 600; }
+.opcoes-personagem { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: var(--ap-espaco-2); }
+.opcao-personagem-texto { display: flex; gap: var(--ap-espaco-3); align-items: flex-start; min-width: 0; }
+.opcao-personagem-dados { display: grid; gap: var(--ap-espaco-1); min-width: 0; }
+/* Nome em texto auxiliar, como nos modelos; em 600 quando marcado. */
+.nome-personagem { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ap-espaco-2); font-size: var(--ap-texto-auxiliar); }
+.voz-personagem { color: var(--ap-texto-terciario); font-size: var(--ap-texto-legenda); }
+/* Retrato: moldura neutra 4:5, como em Mídia › Personagens; sem retrato, o ícone e o texto oculto. */
+.personagem-video-retrato { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 2.5rem; aspect-ratio: 4 / 5; overflow: hidden; border: 1px solid var(--ap-borda); border-radius: var(--ap-raio-pequeno); background: var(--ap-superficie-sutil); color: var(--ap-texto-terciario); }
+.personagem-video-retrato img { width: 100%; height: 100%; object-fit: cover; }
+.personagem-video-tentar { margin-top: var(--ap-espaco-2); }
+@media (prefers-reduced-motion: reduce) {
+  .personagem-video > summary .icone-expandir { transition: none; }
+}
+/* ===== Fim do Personagem do vídeo: o teste do painel compara até aqui ===== */

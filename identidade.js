@@ -5234,7 +5234,7 @@ const CUSTOS_AREA_VIDEO = [
   ['Imagens (4 chamadas, black-forest-labs/flux-krea-dev)', 0.1],
 ];
 /* Os mesmos modelos do custo de exemplo acima, com a estimativa gravada no pedido. */
-const MODELOS_AREA_VIDEO = 'Modelos: Claude Sonnet 5.5 no roteiro, MiniMax Speech 2.8 Turbo na voz e FLUX Krea Dev nas imagens das cenas. Estimativa: até US$ 0,5893.';
+const MODELOS_AREA_VIDEO = 'Modelos: Claude Sonnet 5.5 no roteiro, MiniMax Speech 2.8 Turbo na voz e FLUX Krea Dev nas imagens das cenas. Estimativa: até US$ 0,5975.';
 /* Tempo pedido pelo provedor, como no painel (revisao/tempo-video.ts, issue #84): segundos até
    1 minuto, depois minutos, com espaço inseparável entre o número e a unidade ("30 s" não quebra). */
 const ESPACO_INSEPARAVEL = String.fromCharCode(0xa0);
@@ -5409,11 +5409,12 @@ const dolarModelo = (valor) => FORMATO_DOLAR_MODELO.format(valor);
 /* Catálogo de exemplo com os preços conferidos em 03/12/2026 (o painel recebe da API). */
 const AGENTES_MODELOS_VIDEO = [
   {
-    agente: 'ROTEIRO', rotulo: 'Roteiro', resumo: 'no roteiro', base: 'Uma chamada, com até 44 mil tokens de entrada e 16 mil de saída.', padrao: 'claude-sonnet-5-5',
+    // Com o bloco do personagem cheio no teto da entrada (issue #57, parte 2): até 47.249 tokens.
+    agente: 'ROTEIRO', rotulo: 'Roteiro', resumo: 'no roteiro', base: 'Uma chamada, com até 48 mil tokens de entrada e 16 mil de saída.', padrao: 'claude-sonnet-5-5',
     opcoes: [
-      ['claude-sonnet-5-5', 'Claude Sonnet 5.5', 'O mesmo modelo do artigo: bom roteiro com custo baixo.', 'Anthropic', 0.246316],
-      ['claude-opus-5-5', 'Claude Opus 5.5', 'O mais capaz: roteiro mais cuidadoso, pelo dobro do custo.', 'Anthropic', 0.492632],
-      ['claude-haiku-5-5', 'Claude Haiku 5.5', 'O mais barato e rápido, com texto mais simples.', 'Anthropic', 0.01232],
+      ['claude-sonnet-5-5', 'Claude Sonnet 5.5', 'O mesmo modelo do artigo: bom roteiro com custo baixo.', 'Anthropic', 0.254498],
+      ['claude-opus-5-5', 'Claude Opus 5.5', 'O mais capaz: roteiro mais cuidadoso, pelo dobro do custo.', 'Anthropic', 0.508996],
+      ['claude-haiku-5-5', 'Claude Haiku 5.5', 'O mais barato e rápido, com texto mais simples.', 'Anthropic', 0.012725],
     ],
   },
   {
@@ -5432,7 +5433,7 @@ const AGENTES_MODELOS_VIDEO = [
     ],
   },
 ];
-const MOTIVO_APRESENTADOR_VIDEO = 'Chega com o vídeo realista com apresentador. Até lá, o vídeo é narrado, sem personagem.';
+const MOTIVO_APRESENTADOR_VIDEO = 'Chega com o vídeo realista com apresentador. Até lá, o vídeo é narrado, sem ninguém na tela, com a voz do personagem escolhido ou a voz padrão.';
 const escolhaModelosVideo = Object.fromEntries(AGENTES_MODELOS_VIDEO.map((a) => [a.agente, a.padrao]));
 function opcaoEscolhidaVideo(agente) {
   const a = AGENTES_MODELOS_VIDEO.find((item) => item.agente === agente);
@@ -5498,7 +5499,8 @@ function criarExemploModelosVideo(estado) {
       el('div', { class: 'faixa faixa-compacta faixa-erro', role: 'alert' }, criarIcone('i-erro'),
         el('div', { class: 'faixa-texto' },
           el('p', {}, el('strong', {}, 'Erro:'), ' Não foi possível carregar os modelos. "Gerar vídeo" usa os padrões do servidor.'),
-          el('button', { type: 'button', class: 'botao secundario compacto area-video-tentar', 'data-modelos-video-ir': 'vazio' }, 'Tentar de novo'))),
+          // "Carregar de novo", e não "Tentar de novo": no vídeo que falhou, "Tentar de novo" é o pedido pago.
+          el('button', { type: 'button', class: 'botao secundario compacto area-video-tentar', 'aria-label': 'Carregar os modelos de novo', 'data-modelos-video-ir': 'vazio' }, 'Carregar de novo'))),
       gerar);
   } else if (estado === 'fila') {
     area.append(
