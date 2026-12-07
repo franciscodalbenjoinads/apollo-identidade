@@ -2923,6 +2923,29 @@ dialog::backdrop { background: var(--idv-fundo-dialogo); }
    personagem, cada campo ocupa a sua coluna. No painel, o ap-campo não tem largura máxima. */
 .per-campos .campo { max-width: none; }
 
+/* ===== Administração › Integrações (issue #27; painel: paginas/administracao/integracoes/integracoes.css, mesmo CSS) =====
+   Vista "Integrações" (integracoes.js). Só tokens --ap-*: o painel copia este bloco igual (REGRAS_PROJETO §44),
+   e o teste integracoes.spec.ts compara as regras. Um painel por fornecedor, com os dados numa lista de duas
+   colunas; abaixo de 48rem da área de conteúdo (container "area"), rótulo e valor empilham. */
+.itg-lista { display: grid; gap: var(--ap-espaco-4); }
+.itg-fornecedor { display: grid; gap: var(--ap-espaco-3); min-width: 0; padding-top: var(--ap-espaco-4); border-top: 1px solid var(--ap-borda); }
+.itg-cabecalho { display: flex; flex-wrap: wrap; gap: var(--ap-espaco-2) var(--ap-espaco-3); align-items: center; }
+.itg-cabecalho h2 { margin: 0; }
+.itg-uso { margin: 0; color: var(--ap-texto-secundario); }
+.itg-dados { display: grid; grid-template-columns: minmax(9rem, max-content) minmax(0, 1fr); gap: var(--ap-espaco-2) var(--ap-espaco-4); margin: 0; }
+.itg-dados dt { color: var(--ap-texto-secundario); font-size: var(--ap-texto-auxiliar); }
+.itg-dados dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.itg-final { font-family: var(--ap-fonte-mono); font-variant-numeric: tabular-nums; }
+.itg-detalhe { display: block; color: var(--ap-texto-terciario); font-size: var(--ap-texto-legenda); }
+.itg-acoes { display: flex; flex-wrap: wrap; gap: var(--ap-espaco-2); align-items: center; }
+.itg-acoes > :is(.motivo-acao, ap-motivo-acao) { flex-basis: 100%; }
+.itg-escopos { display: grid; gap: var(--ap-espaco-2); margin: 0; padding: 0; border: 0; }
+@container area (max-width: 47.99rem) {
+  .itg-dados { grid-template-columns: minmax(0, 1fr); gap: var(--ap-espaco-1); }
+  .itg-dados dd { margin-bottom: var(--ap-espaco-2); }
+}
+/* ===== Fim de Administração › Integrações: o teste do painel compara até aqui ===== */
+
 /* ===== Personagem do vídeo (issue #57, parte 2; painel: revisao/personagem-video.css) =====
    O título fechado e aberto segue os modelos da geração (.modelos-video); cada opção é a opção com
    amostra (.ap-opcao no painel, .opcao-logotipo na identidade), e o retrato pequeno segue o de

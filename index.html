@@ -31,6 +31,8 @@
   <script src="marketplace.js" defer></script>
   <!-- Mídia › Personagens (issue #57): roda depois de identidade.js e usa os utilitários dele. -->
   <script src="personagens.js" defer></script>
+  <!-- Administração › Integrações (issue #27): roda depois de identidade.js e usa os utilitários dele. -->
+  <script src="integracoes.js" defer></script>
   <!-- Personagem do vídeo (issue #57, parte 2): roda depois de identidade.js e personagens.js e usa os utilitários e o ícone deles. -->
   <script src="personagem-video.js" defer></script>
 </head>
@@ -296,6 +298,8 @@
                     <li><a class="item-menu item-sub" href="#vista-sites" data-ir-vista="sites">Sites</a></li>
                     <li><a class="item-menu item-sub" href="#vista-usuarios" data-ir-vista="usuarios">Usuários</a></li>
                     <li data-requer="tema.visualizar"><a class="item-menu item-sub" href="#vista-aparencia" data-ir-vista="aparencia">Aparência</a></li>
+                    <!-- Administração › Integrações (issue #27): só administrador; comportamento em integracoes.js. -->
+                    <li data-requer="administracao.integracoes"><a class="item-menu item-sub" href="#vista-administracao-integracoes" data-ir-vista="administracao-integracoes">Integrações</a></li>
                   </ul>
                 </li>
               </ul>
@@ -1273,6 +1277,20 @@
                 <div class="paginacao-botoes" data-paginacao></div>
               </nav>
             </div>
+          </section>
+
+          <!-- Vista: Administração › Integrações (issue #27, parte 1). Comportamento em integracoes.js; regras e
+               mensagens iguais às do contrato (bibliotecas/contratos/src/lib/fornecedores.ts) e do domínio
+               (bibliotecas/dominio/src/lib/fornecedores.ts). Demonstração: a chave não sai desta página. -->
+          <section class="vista" id="vista-administracao-integracoes" data-vista="administracao-integracoes" aria-labelledby="titulo-administracao-integracoes" hidden>
+            <header class="cabecalho-tela">
+              <div class="titulo-tela">
+                <h3 id="titulo-administracao-integracoes" tabindex="-1">Integrações</h3>
+                <p class="orientacao">Os fornecedores de IA que o Apollo usa na geração e a chave de cada um. A chave é só de escrita: fica cifrada no servidor e, depois de salva, só o final aparece. Ative um fornecedor depois de testar a conexão.</p>
+              </div>
+            </header>
+            <div class="itg-lista" data-itg-lista></div>
+            <p class="nota">Os próximos fornecedores da pesquisa (voz, apresentador e cenas com movimento) entram aqui quando tiverem adapter no Apollo. A lista de modelos de cada agente na geração vem na parte 2.</p>
           </section>
 
           <!-- Vista: Marketplace › Produtos (issue #76). Comportamento em marketplace.js; regras do link
@@ -3204,6 +3222,111 @@
           <button type="submit" class="botao primario" data-mkt-programas-salvar>Salvar</button>
           <!-- Depois do 409 (leitura antiga), "Salvar" vira "Abrir de novo", que lê os programas atuais. -->
           <button type="button" class="botao primario" data-mkt-programas-abrir-de-novo hidden>Abrir de novo</button>
+        </div>
+        <div class="confirmar-descarte" role="alert" hidden>
+          <p>Há alterações não salvas. Descartar as alterações?</p>
+          <div class="acoes-padrao">
+            <button type="button" class="botao secundario" data-continuar-editando>Continuar editando</button>
+            <button type="button" class="botao perigo" data-descartar>Descartar alterações</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Administração › Integrações (issue #27): chave do fornecedor, só de escrita (integracoes.js). -->
+  <dialog id="dialogo-itg-chave" class="dialogo-medio" aria-labelledby="titulo-itg-chave" aria-describedby="descricao-itg-chave" data-confirma-descarte>
+    <form class="estrutura-dialogo" novalidate>
+      <div class="cabecalho-dialogo">
+        <div>
+          <h3 id="titulo-itg-chave">Cadastrar a chave</h3>
+          <p id="descricao-itg-chave">Cole a chave de API do fornecedor. Ela fica cifrada no servidor e não volta para a tela: depois de salva, só o final aparece.</p>
+        </div>
+        <button type="button" class="botao terciario so-icone" aria-label="Fechar" data-fechar-dialogo><svg class="icone" aria-hidden="true"><use href="#i-fechar"/></svg></button>
+      </div>
+      <div class="corpo-dialogo">
+        <div class="faixa faixa-erro resumo-erros" id="itg-erros-chave" role="alert" hidden>
+          <svg class="icone" aria-hidden="true"><use href="#i-erro"/></svg>
+          <p></p>
+        </div>
+        <div class="campo campo-largo">
+          <label for="itg-chave">Chave de API</label>
+          <input type="password" id="itg-chave" maxlength="500" autocomplete="new-password" spellcheck="false" aria-describedby="itg-ajuda-chave itg-erro-chave">
+          <p class="ajuda" id="itg-ajuda-chave">Depois de salvar, teste a conexão e ative o fornecedor.</p>
+          <p class="erro-campo" id="itg-erro-chave" hidden><svg class="icone" aria-hidden="true"><use href="#i-erro"/></svg><span></span></p>
+        </div>
+        <fieldset class="itg-escopos">
+          <legend>Escopo da credencial</legend>
+          <label class="opcao"><input type="radio" name="itg-escopo" value="TENANT" checked><span>Tenant (conta da empresa)</span></label>
+          <label class="opcao"><input type="radio" name="itg-escopo" value="PLATAFORMA"><span>Plataforma (conta da JoinADS)</span></label>
+        </fieldset>
+      </div>
+      <div class="acoes-dialogo">
+        <div class="acoes-padrao">
+          <button type="button" class="botao secundario" data-fechar-dialogo>Cancelar</button>
+          <button type="submit" class="botao primario" data-itg-salvar-chave>Salvar chave</button>
+        </div>
+        <div class="confirmar-descarte" role="alert" hidden>
+          <p>Há alterações não salvas. Descartar as alterações?</p>
+          <div class="acoes-padrao">
+            <button type="button" class="botao secundario" data-continuar-editando>Continuar editando</button>
+            <button type="button" class="botao perigo" data-descartar>Descartar alterações</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Administração › Integrações (issue #27): termos e limites do fornecedor (integracoes.js). -->
+  <dialog id="dialogo-itg-dados" class="dialogo-medio" aria-labelledby="titulo-itg-dados" aria-describedby="descricao-itg-dados" data-confirma-descarte>
+    <form class="estrutura-dialogo" novalidate>
+      <div class="cabecalho-dialogo">
+        <div>
+          <h3 id="titulo-itg-dados">Termos e limites</h3>
+          <p id="descricao-itg-dados">O que os termos do fornecedor dizem sobre uso comercial, onde os dados são processados e os limites da conta. Não é segredo.</p>
+        </div>
+        <button type="button" class="botao terciario so-icone" aria-label="Fechar" data-fechar-dialogo><svg class="icone" aria-hidden="true"><use href="#i-fechar"/></svg></button>
+      </div>
+      <div class="corpo-dialogo">
+        <div class="faixa faixa-erro resumo-erros" id="itg-erros-dados" role="alert" hidden>
+          <svg class="icone" aria-hidden="true"><use href="#i-erro"/></svg>
+          <p></p>
+        </div>
+        <div class="campo campo-largo">
+          <label for="itg-uso">Uso comercial</label>
+          <select id="itg-uso">
+            <option value="PERMITIDO">Permitido</option>
+            <option value="RESTRITO">Restrito</option>
+            <option value="PROIBIDO">Proibido</option>
+            <option value="DESCONHECIDO">Não conferido</option>
+          </select>
+        </div>
+        <div class="campo campo-largo">
+          <label for="itg-observacoesTermos">Observações dos termos</label>
+          <textarea id="itg-observacoesTermos" rows="3" maxlength="500" aria-describedby="itg-erro-observacoesTermos"></textarea>
+          <p class="erro-campo" id="itg-erro-observacoesTermos" hidden><svg class="icone" aria-hidden="true"><use href="#i-erro"/></svg><span></span></p>
+        </div>
+        <div class="campo campo-largo">
+          <label for="itg-regiao">Região dos dados</label>
+          <input type="text" id="itg-regiao" maxlength="120" aria-describedby="itg-erro-regiao">
+          <p class="erro-campo" id="itg-erro-regiao" hidden><svg class="icone" aria-hidden="true"><use href="#i-erro"/></svg><span></span></p>
+        </div>
+        <div class="campo campo-largo">
+          <label for="itg-limites">Limites da conta</label>
+          <input type="text" id="itg-limites" maxlength="300" aria-describedby="itg-ajuda-limites itg-erro-limites">
+          <p class="ajuda" id="itg-ajuda-limites">Por exemplo, pedidos por minuto, simultâneos e limite de gasto.</p>
+          <p class="erro-campo" id="itg-erro-limites" hidden><svg class="icone" aria-hidden="true"><use href="#i-erro"/></svg><span></span></p>
+        </div>
+        <div class="campo">
+          <label for="itg-conferidoEm">Data da conferência dos termos</label>
+          <input type="date" id="itg-conferidoEm" aria-describedby="itg-erro-conferidoEm">
+          <p class="erro-campo" id="itg-erro-conferidoEm" hidden><svg class="icone" aria-hidden="true"><use href="#i-erro"/></svg><span></span></p>
+        </div>
+      </div>
+      <div class="acoes-dialogo">
+        <div class="acoes-padrao">
+          <button type="button" class="botao secundario" data-fechar-dialogo>Cancelar</button>
+          <button type="submit" class="botao primario" data-itg-salvar-dados>Salvar</button>
         </div>
         <div class="confirmar-descarte" role="alert" hidden>
           <p>Há alterações não salvas. Descartar as alterações?</p>
