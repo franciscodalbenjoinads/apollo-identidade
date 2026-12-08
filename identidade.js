@@ -834,7 +834,6 @@ const ROTULOS_PAPEL = { admin: 'Administrador', editor: 'Editor', revisor: 'Revi
 const TRILHAS = {
   inicio: [{ texto: 'Início' }],
   fila: [{ texto: 'Conteúdo' }, { texto: 'Fila editorial' }],
-  'nova-pauta': [{ texto: 'Conteúdo' }, { texto: 'Nova pauta' }],
   revisao: [{ texto: 'Conteúdo' }, { texto: 'Fila editorial', vista: 'fila' }, { texto: 'Pauta', pauta: true }, { texto: 'Revisão' }],
   publicar: [{ texto: 'Conteúdo' }, { texto: 'Fila editorial', vista: 'fila' }, { texto: 'Pauta', pauta: true }, { texto: 'Publicar' }],
   'fim-revisao': [{ texto: 'Conteúdo' }, { texto: 'Fila editorial', vista: 'fila' }, { texto: 'Fim do recorte' }],
@@ -848,7 +847,6 @@ const TRILHAS = {
 const ROTAS_PREVISTAS = {
   inicio: '/inicio',
   fila: '/conteudo/fila-editorial',
-  'nova-pauta': '/conteudo/nova-pauta',
   revisao: '/conteudo/pautas/:id/revisao',
   publicar: '/conteudo/pautas/:id/publicar',
   'fim-revisao': '/conteudo/fila-editorial',
@@ -859,13 +857,16 @@ const ROTAS_PREVISTAS = {
   aparencia: '/administracao/aparencia',
 };
 const MENU_DA_VISTA = { revisao: 'fila', publicar: 'fila', 'fim-revisao': 'fila', 'midia-artigo': 'midia-pecas' };
-const REQUISITO_VISTA = { aparencia: 'tema.visualizar', sites: 'admin', usuarios: 'admin', 'nova-pauta': 'criar' };
+const REQUISITO_VISTA = { aparencia: 'tema.visualizar', sites: 'admin', usuarios: 'admin' };
 
 const painelEditorial = document.querySelector('#painel');
 const trilha = document.querySelector('[data-trilha]');
 let papel = 'admin';
 let vistaAtual = 'inicio';
 const estadosTela = { fila: 'dados', usuarios: 'dados' };
+// Pautas criadas pelo diálogo Nova pauta (issue #132): destacadas na fila até a pessoa sair dela.
+const pautasNovas = new Set();
+const MOTIVO_NOVA_PAUTA = 'só editor e administrador criam pautas.';
 const pode = (acao) => PERMISSOES[papel].has(acao);
 
 function aplicarPapel() {
@@ -939,6 +940,14 @@ function renderizarTrilha(nome) {
 }
 
 function irParaVista(nome, { focar = true } = {}) {
+  // Nova pauta deixou de ser tela (issue #132): o endereço antigo abre a Fila editorial com o diálogo aberto.
+  if (nome === 'nova-pauta') {
+    irParaVista('fila', { focar });
+    abrirNovaPauta();
+    return;
+  }
+  // O destaque das pautas novas dura até a pessoa sair da lista.
+  if (nome !== 'fila') pautasNovas.clear();
   enxugarToasts();
   const requisito = REQUISITO_VISTA[nome];
   if (requisito && !pode(requisito)) nome = 'inicio';
@@ -1079,9 +1088,13 @@ for (const botao of document.querySelectorAll('[data-ver-estado]')) {
 
 /* Delegação de cliques: vistas, diálogos, detalhe e ações das pautas. */
 document.addEventListener('click', (evento) => {
-  const alvo = evento.target.closest('[data-ir-vista], [data-abrir-dialogo], [data-abrir-detalhe], [data-confirmar], [data-acao-pauta], [data-abrir-usuario], [data-publicar-pauta], [data-abrir-revisao], [data-abrir-midia]');
+  const alvo = evento.target.closest('[data-ir-vista], [data-abrir-dialogo], [data-abrir-detalhe], [data-confirmar], [data-acao-pauta], [data-abrir-usuario], [data-publicar-pauta], [data-abrir-revisao], [data-abrir-midia], [data-abrir-nova-pauta]');
   if (!alvo) return;
   evento.preventDefault();
+  if (alvo.matches('[data-abrir-nova-pauta]')) {
+    abrirNovaPauta(alvo);
+    return;
+  }
   if (alvo.matches('[data-abrir-revisao]')) {
     abrirRevisao(alvo.dataset.abrirRevisao);
     return;
@@ -1662,13 +1675,16 @@ function renderizarFila() {
   const inicio = (paginaFila - 1) * POR_PAGINA_FILA;
   const daPagina = recorte.slice(inicio, inicio + POR_PAGINA_FILA);
   for (const pauta of daPagina) {
-    corpoTabelaPautas.append(el('tr', { id: `pauta-${pauta.id}`, 'data-pauta': pauta.id },
-      el('th', { scope: 'row' }, linkTituloPauta(pauta), linhaProxima(pauta), botaoEtapas(pauta)),
+    // Pauta recém-criada (issue #132): fundo de seleção e a marcação "Nova" ao lado do título.
+    const nova = pautasNovas.has(pauta.id);
+    const marcaNova = () => (nova ? el('span', { class: 'etiqueta-neutra' }, 'Nova') : null);
+    corpoTabelaPautas.append(el('tr', { id: `pauta-${pauta.id}`, 'data-pauta': pauta.id, class: nova ? 'item-novo' : false },
+      el('th', { scope: 'row' }, linkTituloPauta(pauta), marcaNova(), linhaProxima(pauta), botaoEtapas(pauta)),
       el('td', {}, etiquetaEstado(pauta.estado)),
       el('td', { class: 'celula-site', title: pauta.site }, pauta.site),
       el('td', {}, relativo(pauta.atualizadaEm))));
-    listaPautas.append(el('li', { 'data-pauta': pauta.id },
-      linkTituloPauta(pauta),
+    listaPautas.append(el('li', { 'data-pauta': pauta.id, class: nova ? 'item-novo' : false },
+      nova ? el('span', {}, linkTituloPauta(pauta), marcaNova()) : linkTituloPauta(pauta),
       el('div', { class: 'linha-estado' }, etiquetaEstado(pauta.estado), linhaProxima(pauta)),
       el('p', { class: 'metadados' }, `${pauta.site} · atualizada ${relativo(pauta.atualizadaEm)}`),
       botaoEtapas(pauta)));
@@ -1687,6 +1703,16 @@ function renderizarFila() {
   const falhas = todas.filter((tipo) => tipo === 'falha').length;
   const emRevisao = pautas.filter(revisavel).length;
   document.querySelector('[data-resumo-fila]').textContent = `${emRevisao} em revisão · ${humanas} ${humanas === 1 ? 'bloqueada por pendência' : 'bloqueadas por pendência'} · ${falhas} ${falhas === 1 ? 'falha' : 'falhas'} do sistema`;
+  // "Nova pauta" sem conteudo.criar (revisor): indisponível com o motivo, no padrão da issue #60, como "Novo produto".
+  const botaoNovaPauta = document.querySelector('#vista-fila [data-abrir-nova-pauta]');
+  if (pode('criar')) {
+    botaoNovaPauta.removeAttribute('aria-disabled');
+    botaoNovaPauta.removeAttribute('aria-describedby');
+  } else {
+    botaoNovaPauta.setAttribute('aria-disabled', 'true');
+    botaoNovaPauta.setAttribute('aria-describedby', 'motivo-nova-pauta');
+  }
+  document.querySelector('[data-motivo-nova-pauta]').replaceChildren(...(pode('criar') ? [] : [criarIcone('i-info'), el('b', {}, 'Indisponível: '), MOTIVO_NOVA_PAUTA]));
   const ativos = [estado, site].filter(Boolean).length;
   contagemFiltros.textContent = ativos ? String(ativos) : '';
   botaoFiltros.setAttribute('aria-label', ativos ? `Filtros, ${ativos} ${ativos === 1 ? 'ativo' : 'ativos'}` : 'Filtros');
@@ -2800,7 +2826,7 @@ for (const rv of Object.values(revisoes)) {
 }
 window.addEventListener('beforeunload', (evento) => {
   // Sem armazenamento, a edição não pode ser recuperada: o navegador pede confirmação ao sair.
-  const perderia = (!armazenamento.disponivel && Object.values(revisoes).some((rv) => rv.alterado)) || novaPautaAlterada;
+  const perderia = (!armazenamento.disponivel && Object.values(revisoes).some((rv) => rv.alterado)) || (dialogoNovaPauta.open && dialogoNovaPauta.alterado);
   if (perderia) {
     evento.preventDefault();
     evento.returnValue = '';
@@ -3060,7 +3086,15 @@ botaoConfirmarPublicar.addEventListener('click', async () => {
   vistaPublicar.querySelector('[data-buscar-resultado]')?.focus();
 });
 
-/* ===== Nova pauta: modos e limites do código atual (nova-pauta.ts e CriarPautasEntrada) ===== */
+/* ===== Nova pauta em diálogo (issue #132, 02_DESIGN §8.3): modos e limites do código atual
+   (dialogo-nova-pauta.ts e CriarPautasEntrada). Aberto pelo botão da Fila editorial; o endereço antigo
+   (vista "nova-pauta") abre a fila com o diálogo. Fechar com algo digitado ou escolhido pede o descarte
+   (marcação genérica dos diálogos com data-confirma-descarte). ===== */
+const dialogoNovaPauta = document.querySelector('#dialogo-nova-pauta');
+const corpoNovaPauta = dialogoNovaPauta.querySelector('[data-corpo-nova-pauta]');
+const resultadoNovaPauta = dialogoNovaPauta.querySelector('[data-resultado-pauta]');
+const acoesFormularioPauta = dialogoNovaPauta.querySelector('.acoes-dialogo > .acoes-padrao');
+const acoesResultadoPauta = dialogoNovaPauta.querySelector('[data-acoes-resultado-pauta]');
 const formularioPauta = document.querySelector('#formulario-pauta');
 const selecaoSitePauta = document.querySelector('#selecao-site-pauta');
 const campoSitePauta = document.querySelector('#site-pauta');
@@ -3097,7 +3131,6 @@ const ARTIGOS_BLOG = {
     { id: 204, titulo: 'O que fazemos com as doações em dinheiro', importado: false },
   ],
 };
-let novaPautaAlterada = false;
 let enviandoPauta = false;
 
 function modoPauta() {
@@ -3118,7 +3151,8 @@ function renderizarNovaPauta() {
   const modo = modoPauta();
   for (const bloco of formularioPauta.querySelectorAll('[data-modo-campos]')) bloco.hidden = bloco.dataset.modoCampos !== modo;
   const analise = analisarUrls(camposPauta.urls.value);
-  document.querySelector('#contagem-urls').textContent = `${analise.validas.length} ${analise.validas.length === 1 ? 'válida' : 'válidas'}, até 50 por lote${analise.repetidas ? ` · ${analise.repetidas} repetida(s) no texto, contadas uma vez` : ''}${analise.invalidas.length ? ` · ${analise.invalidas.length} linha(s) não são URLs http ou https: ${analise.invalidas[0]}` : ''}`;
+  // Mesmo texto de contagemUrls em dialogo-nova-pauta.ts (issue #132).
+  document.querySelector('#contagem-urls').textContent = `${analise.validas.length} ${analise.validas.length === 1 ? 'válida' : 'válidas'}, até 50 por lote${analise.repetidas ? `; ${analise.repetidas} repetida(s) no texto, contadas uma vez` : ''}${analise.invalidas.length ? `; ${analise.invalidas.length} linha(s) não são URLs http ou https: ${analise.invalidas[0]}` : ''}`;
   document.querySelector('#contagem-texto').textContent = `${camposPauta.texto.value.trim().length} caracteres, mínimo 200. A IA só usa o que estiver aqui.`;
   const siteEscolhido = selecaoSitePauta.dataset.valor;
   const listaArtigos = formularioPauta.querySelector('[data-lista-artigos]');
@@ -3131,15 +3165,15 @@ function renderizarNovaPauta() {
   blocoUrls.hidden = !(site && !site.conectado);
   if (modo === 'importacao' && site?.conectado) {
     // A lista e a legenda acompanham o site escolhido.
-    formularioPauta.querySelector('[data-legenda-artigos]').textContent = `Artigos do blog ${site.curto}`;
+    formularioPauta.querySelector('[data-legenda-artigos]').textContent = 'Artigos do blog';
     if (listaArtigos.dataset.site !== site.nome || !listaArtigos.children.length) {
       listaArtigos.dataset.site = site.nome;
       listaArtigos.replaceChildren(...(ARTIGOS_BLOG[site.nome] ?? []).map((artigo) => el('li', {}, el('label', { class: 'opcao' },
         el('span', { class: 'caixa' }, el('input', { type: 'checkbox', value: String(artigo.id), disabled: artigo.importado, 'data-artigo': artigo.titulo }), criarIcone('i-check')),
-        el('span', {}, artigo.titulo, artigo.importado ? el('span', { class: 'nota' }, ' · Já importado') : null)))));
+        el('span', {}, artigo.titulo, artigo.importado ? el('span', { class: 'nota' }, ' Já importado') : null)))));
     }
     const marcados = listaArtigos.querySelectorAll('input:checked').length;
-    contagemArtigos.textContent = `${marcados} de 20 selecionados · ${site.host}`;
+    contagemArtigos.textContent = `${marcados} de 20 selecionados`;
   }
   botaoCriar.textContent = rotuloCriar();
 }
@@ -3152,10 +3186,7 @@ function rotuloCriar() {
   return quantidade > 1 ? `Criar ${quantidade} pautas` : 'Criar pauta';
 }
 
-formularioPauta.addEventListener('input', () => {
-  novaPautaAlterada = true;
-  renderizarNovaPauta();
-});
+formularioPauta.addEventListener('input', () => renderizarNovaPauta());
 formularioPauta.addEventListener('change', (evento) => {
   if (evento.target.name === 'modo-pauta') {
     resumoPauta.hidden = true;
@@ -3163,7 +3194,6 @@ formularioPauta.addEventListener('change', (evento) => {
   }
 });
 selecaoSitePauta.addEventListener('selecao', () => {
-  novaPautaAlterada = true;
   limparErroCampo(campoSitePauta, erroSitePauta);
   formularioPauta.querySelector('[data-lista-artigos]').replaceChildren();
   renderizarNovaPauta();
@@ -3240,10 +3270,8 @@ formularioPauta.addEventListener('submit', async (evento) => {
   if (enviandoPauta) return;
   const erros = validarNovaPauta();
   if (erros.length) {
-    const modo = modoPauta();
-    const semSelecao = modo === 'importacao' && erros.length === 1 && erros[0]?.closest?.('[data-lista-artigos]');
-    mostrarResumo(resumoPauta, semSelecao ? 'Não foi possível importar: escolha ao menos um artigo.'
-      : `Não foi possível ${modo === 'importacao' ? 'importar' : 'criar'}: ${erros.length} ${erros.length === 1 ? 'campo precisa' : 'campos precisam'} de correção. Nada foi enviado.`);
+    const semSelecao = modoPauta() === 'importacao' && erros.length === 1 && erros[0]?.closest?.('[data-lista-artigos]');
+    mostrarResumo(resumoPauta, `Erro: ${semSelecao ? 'escolha ao menos um artigo.' : `corrija ${erros.length === 1 ? 'o campo marcado' : `os ${erros.length} campos marcados`}.`} Nada foi enviado.`);
     erros[0]?.focus();
     return;
   }
@@ -3254,7 +3282,7 @@ formularioPauta.addEventListener('submit', async (evento) => {
   liberar(botaoCriar);
   enviandoPauta = false;
   if (document.querySelector('input[name="envio-pauta"]:checked')?.value === 'falha') {
-    mostrarResumo(resumoPauta, 'Não foi possível criar: a conexão falhou. Seus dados continuam no formulário; tente de novo.');
+    mostrarResumo(resumoPauta, 'Erro: a conexão falhou. Seus dados continuam no formulário; tente de novo.');
     resumoPauta.scrollIntoView({ block: 'nearest' });
     botaoCriar.focus();
     return;
@@ -3262,11 +3290,11 @@ formularioPauta.addEventListener('submit', async (evento) => {
   const site = selecaoSitePauta.dataset.valor;
   const modo = modoPauta();
   const novas = [];
-  let duplicadas = 0;
+  const duplicadas = [];
   const conhecidas = new Set(pautas.flatMap((pauta) => (pauta.origem.tipo === 'urls' ? pauta.origem.urls : [])));
   if (modo === 'urls') {
     for (const url of analisarUrls(camposPauta.urls.value).validas) {
-      if (conhecidas.has(url)) { duplicadas += 1; continue; }
+      if (conhecidas.has(url)) { duplicadas.push(url); continue; }
       novas.push({ titulo: `Pauta de ${hostDe(url)}${new URL(url).pathname.replace(/\/$/, '')}`, origem: { tipo: 'urls', urls: [url] } });
     }
   } else if (modo === 'texto') {
@@ -3284,15 +3312,12 @@ formularioPauta.addEventListener('submit', async (evento) => {
   }
   const criadas = novas.map((nova, indice) => ({ id: `nova-${Date.now()}-${indice}`, site, estado: 'geracao', atualizadaEm: new Date(), autor: 'Alex Moura', ...nova }));
   pautas.unshift(...criadas);
-  formularioPauta.reset();
-  selecaoSitePauta.selecao.definir('');
-  formularioPauta.querySelector('[data-lista-artigos]').replaceChildren();
-  novaPautaAlterada = false;
-  renderizarNovaPauta();
+  // A fila recarrega por trás do diálogo: sem busca e filtros, na página da primeira nova, com as novas destacadas.
+  pautasNovas.clear();
+  for (const criada of criadas) pautasNovas.add(criada.id);
   ultimaAtualizacao = new Date();
-  irParaVista('fila');
-  const titulo = modo === 'importacao' ? 'Importação solicitada' : criadas.length === 1 ? 'Pauta criada' : `${criadas.length} pautas criadas`;
-  mostrarToast({ tipo: criadas.length ? 'sucesso' : 'info', titulo, texto: `${duplicadas ? `${duplicadas} já ${duplicadas === 1 ? 'estava' : 'estavam'} na fila e ${duplicadas === 1 ? 'foi ignorada' : 'foram ignoradas'}. ` : ''}A geração começou; abra a pauta pelo título para ver os dados informados.`, grupo: 'nova-pauta' });
+  irParaPrimeiraNova();
+  mostrarResultadoNovaPauta(modo, criadas.length, duplicadas);
   for (const criada of criadas) {
     window.setTimeout(() => {
       if (criada.estado !== 'geracao') return;
@@ -3301,6 +3326,88 @@ formularioPauta.addEventListener('submit', async (evento) => {
       renderizarFila();
     }, 4000);
   }
+});
+
+// Depois de criar, o foco vai para a primeira pauta nova ao fechar (por "Ver na fila", X ou Esc).
+let focarNovasAoFechar = false;
+
+function abrirNovaPauta(origem) {
+  if (!pode('criar')) {
+    // Na fila, o botão está em aria-disabled e o motivo já aparece na linha própria: nada acontece.
+    if (origem?.closest?.('#vista-fila')) return;
+    mostrarToast({ tipo: 'atencao', titulo: `Indisponível para ${ROTULOS_PAPEL[papel]}`, texto: 'Troque o papel nos controles da prévia para criar pautas.', tempo: 8000, grupo: 'papel' });
+    return;
+  }
+  // O diálogo é da Fila editorial: o atalho do Início, o endereço antigo e os exemplos abrem a fila com ele.
+  if (vistaAtual !== 'fila') irParaVista('fila', { focar: false });
+  const botaoFila = document.querySelector('#vista-fila [data-abrir-nova-pauta]');
+  reiniciarNovaPauta();
+  focarNovasAoFechar = false;
+  abrirDialogo(dialogoNovaPauta, origem?.closest?.('#vista-fila') ? origem : botaoFila);
+  campoSitePauta.focus();
+}
+
+function reiniciarNovaPauta() {
+  formularioPauta.reset();
+  selecaoSitePauta.selecao.definir('');
+  formularioPauta.querySelector('[data-lista-artigos]').replaceChildren();
+  for (const [chave, erro] of Object.entries(errosPauta)) limparErroCampo(camposPauta[chave], erro);
+  limparErroCampo(campoSitePauta, erroSitePauta);
+  limparErroCampo(document.querySelector('#pauta-urls-artigos'), document.querySelector('#erro-pauta-urls-artigos'));
+  resumoPauta.hidden = true;
+  corpoNovaPauta.hidden = false;
+  resultadoNovaPauta.hidden = true;
+  resultadoNovaPauta.replaceChildren();
+  acoesFormularioPauta.hidden = false;
+  acoesResultadoPauta.hidden = true;
+  renderizarNovaPauta();
+}
+
+// Sem busca e filtros, na página da primeira pauta nova; a fila fica por trás do diálogo.
+function irParaPrimeiraNova() {
+  campoBusca.value = '';
+  filtroEstado.selecao.definir('');
+  filtroSite.selecao.definir('');
+  const indice = recorteFila().findIndex((pauta) => pautasNovas.has(pauta.id));
+  paginaFila = indice < 0 ? 1 : Math.floor(indice / POR_PAGINA_FILA) + 1;
+  renderizarFila();
+  gravarFiltrosNaUrl();
+}
+
+// Resultado do lote no próprio diálogo (02_DESIGN §8.3), com os mesmos textos de dialogo-nova-pauta.ts.
+function mostrarResultadoNovaPauta(modo, criadas, duplicadas) {
+  const titulo = !criadas ? 'Nenhuma pauta criada'
+    : modo === 'importacao' ? (criadas === 1 ? '1 artigo importado' : `${criadas} artigos importados`)
+      : criadas === 1 ? '1 pauta criada' : `${criadas} pautas criadas`;
+  const ignoradas = duplicadas.length;
+  // replaceChildren escreve "null" como texto: só entram os blocos que existem.
+  resultadoNovaPauta.replaceChildren(...[
+    el('p', {}, el('strong', {}, titulo)),
+    criadas ? el('p', {}, 'A geração começou. As novas aparecem destacadas na fila.') : null,
+    ignoradas ? el('p', {}, `${ignoradas} já ${ignoradas === 1 ? 'estava' : 'estavam'} na fila e ${ignoradas === 1 ? 'foi ignorada' : 'foram ignoradas'}:`) : null,
+    ignoradas ? el('ul', { class: 'lista-duplicadas' }, ...duplicadas.map((item) => el('li', {}, item))) : null,
+  ].filter(Boolean));
+  corpoNovaPauta.hidden = true;
+  resultadoNovaPauta.hidden = false;
+  acoesFormularioPauta.hidden = true;
+  acoesResultadoPauta.hidden = false;
+  dialogoNovaPauta.alterado = false;
+  if (criadas) focarNovasAoFechar = true;
+  acoesResultadoPauta.querySelector('[data-ver-na-fila]').focus();
+}
+
+acoesResultadoPauta.querySelector('[data-ver-na-fila]').addEventListener('click', () => dialogoNovaPauta.close('criado'));
+acoesResultadoPauta.querySelector('[data-criar-mais-pautas]').addEventListener('click', () => {
+  reiniciarNovaPauta();
+  dialogoNovaPauta.alterado = false;
+  campoSitePauta.focus();
+});
+// Registrado depois do fechamento genérico (que devolve o foco à origem): aqui o foco vai para a primeira nova.
+dialogoNovaPauta.addEventListener('close', () => {
+  if (!focarNovasAoFechar) return;
+  focarNovasAoFechar = false;
+  const destino = [...document.querySelectorAll('[data-pauta]')].find((item) => pautasNovas.has(item.dataset.pauta) && item.getClientRects().length);
+  destino?.querySelector('.link-pauta')?.focus();
 });
 
 /* ===== Sites (issue #36): o nome abre a página do site; "Acessar site" abre o endereço em nova aba;
@@ -6553,7 +6660,7 @@ const CONTEUDO_BLOCOS = {
       tabelaBarras({ titulo: 'Minhas pautas por estado', cabecalho: ['Estado', 'Pautas', 'Comparação'], linhas: contagem }),
       el('h5', {}, 'Próximas ações'),
       el('ul', { class: 'lista-simples', role: 'list' }, ...proximas.map((pauta) => el('li', {}, linkPauta(pauta), linhaProxima(pauta)))),
-      el('button', { type: 'button', class: 'botao secundario', 'data-ir-vista': 'nova-pauta' }, criarIcone('i-mais'), 'Nova pauta'));
+      el('button', { type: 'button', class: 'botao secundario', 'data-abrir-nova-pauta': '' }, criarIcone('i-mais'), 'Nova pauta'));
   },
   'por-site'() {
     const { inicio, fim } = janelaInicio();

@@ -1663,6 +1663,8 @@ dialog::backdrop { background: var(--idv-fundo-dialogo); }
 .dialogo-pequeno { --largura-dialogo: var(--idv-largura-dialogo-pequeno); }
 .dialogo-medio { --largura-dialogo: var(--idv-largura-dialogo-medio); }
 .dialogo-grande { --largura-dialogo: var(--idv-largura-dialogo-grande); }
+/* Criação com mais coisa (Nova pauta, issue #132): a largura do ap-dialogo tamanho="amplo" do painel. */
+.dialogo-amplo { --largura-dialogo: var(--ap-largura-dialogo-amplo); }
 .estrutura-dialogo { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
 .cabecalho-dialogo {
   display: flex;
@@ -2709,6 +2711,8 @@ dialog::backdrop { background: var(--idv-fundo-dialogo); }
     border-radius: var(--ap-raio-dialogo) var(--ap-raio-dialogo) 0 0;
   }
   dialog.dialogo-grande { height: 100dvh; max-height: 100dvh; border: 0; border-radius: 0; }
+  /* Diálogo amplo de criação (issue #132): tela inteira no celular, como o ap-dialogo tamanho="amplo". */
+  dialog.dialogo-amplo { height: 100dvh; max-height: 100dvh; border: 0; border-radius: 0; }
   .cabecalho-dialogo { padding: var(--ap-espaco-2) var(--ap-espaco-2) var(--ap-espaco-3) var(--ap-espaco-4); border-bottom: var(--idv-borda-largura) solid var(--ap-borda); align-items: center; }
   .cabecalho-dialogo .so-icone { margin-top: 0; }
   .cabecalho-dialogo + .corpo-dialogo, .corpo-dialogo { padding: var(--ap-espaco-4); }
@@ -2999,3 +3003,21 @@ dialog::backdrop { background: var(--idv-fundo-dialogo); }
   .personagem-video > summary .icone-expandir { transition: none; }
 }
 /* ===== Fim do Personagem do vídeo: o teste do painel compara até aqui ===== */
+
+/* ===== Criar em diálogo, editar onde o objeto mora (issue #132, 02_DESIGN §8.3) =====
+   Item recém-criado na lista: fundo de seleção até a pessoa sair da lista, com a marcação "Nova" ou "Novo"
+   (.etiqueta-neutra aqui, ap-etiqueta contorno no painel). Mesmo CSS de .ap-item-novo do Design System
+   (bibliotecas/ui/src/estilos.css). */
+.item-novo { background: var(--ap-selecao-fundo); }
+/* Barra de "Nova pauta" na Fila editorial: cresce para ocupar o resto da linha (a linha toda quando quebra
+   abaixo do título), com o botão no fim; assim o motivo do revisor tem a largura da linha e não a do botão.
+   No painel: flex-[1_1_auto] justify-end min-w-0 no cabeçalho de fila.ts. */
+.acoes-nova-pauta { flex: 1 1 auto; justify-content: flex-end; min-width: 0; }
+/* Resultado do lote no diálogo Nova pauta: criadas e duplicadas ignoradas. */
+.resultado-pautas .lista-duplicadas { display: grid; gap: var(--ap-espaco-1); padding-left: var(--ap-espaco-5); color: var(--ap-texto-secundario); overflow-wrap: anywhere; }
+/* Os dois casos da regra, lado a lado onde couber e empilhados no estreito. */
+.casos-criacao { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--ap-espaco-4); }
+.caso-criacao { display: grid; align-content: start; justify-items: start; gap: var(--ap-espaco-3); padding: var(--ap-espaco-5); border: var(--idv-borda-largura) solid var(--ap-borda); border-radius: var(--ap-raio); }
+.caso-criacao h4 { font-size: var(--ap-texto-corpo); }
+.passos-caso { display: grid; gap: var(--ap-espaco-2); padding-left: var(--ap-espaco-5); color: var(--ap-texto-secundario); }
+.passos-caso strong { color: var(--ap-texto); }

@@ -218,7 +218,7 @@
             <label><input type="radio" name="estado-revisao" value="gerando"><span>Gerando</span></label>
             <label><input type="radio" name="estado-revisao" value="falhou"><span>Falhou</span></label>
           </fieldset>
-          <fieldset class="segmentado" data-controle-vista="nova-pauta" hidden>
+          <fieldset class="segmentado" data-controle-vista="fila" hidden>
             <legend>Envio da nova pauta</legend>
             <label><input type="radio" name="envio-pauta" value="normal" checked><span>Normal</span></label>
             <label><input type="radio" name="envio-pauta" value="falha"><span>Falha de conexão</span></label>
@@ -275,7 +275,6 @@
                   <button type="button" class="item-menu item-modulo" aria-expanded="true" aria-controls="submenu-conteudo" data-dica-menu="Conteúdo"><svg class="icone" aria-hidden="true"><use href="#i-conteudo"/></svg><span class="rotulo-item">Conteúdo</span><svg class="icone seta-modulo" aria-hidden="true"><use href="#i-baixo"/></svg></button>
                   <ul class="submenu" id="submenu-conteudo" role="list">
                     <li><a class="item-menu item-sub" href="#vista-fila" data-ir-vista="fila" aria-current="page">Fila editorial</a></li>
-                    <li data-requer="criar"><a class="item-menu item-sub" href="#vista-nova-pauta" data-ir-vista="nova-pauta">Nova pauta</a></li>
                   </ul>
                 </li>
                 <li class="modulo" data-modulo="midia">
@@ -351,7 +350,8 @@
                 <p class="orientacao" data-inicio-orientacao>O que precisa de você primeiro; depois, produção, custo e saúde dos sites no período.</p>
               </div>
               <div class="acoes-tela">
-                <button type="button" class="botao primario" data-ir-vista="nova-pauta" data-requer="criar"><svg class="icone" aria-hidden="true"><use href="#i-mais"/></svg>Nova pauta</button>
+                <!-- Atalho do Início (02_DESIGN §8.2): abre a Fila editorial com o diálogo Nova pauta (issue #132). -->
+                <button type="button" class="botao primario" data-abrir-nova-pauta data-requer="criar"><svg class="icone" aria-hidden="true"><use href="#i-mais"/></svg>Nova pauta</button>
               </div>
             </header>
             <form class="parametros-inicio" aria-label="Parâmetros do Início" data-parametros-inicio>
@@ -434,8 +434,12 @@
                 <p class="orientacao">Cada pauta diz o que falta. Nas pautas em revisão, o título abre a revisão; “Ver etapas” mostra o andamento de qualquer pauta.</p>
                 <p class="resumo-tela" data-resumo-fila></p>
               </div>
-              <div class="acoes-tela">
-                <button type="button" class="botao primario" data-ir-vista="nova-pauta" data-requer="criar"><svg class="icone" aria-hidden="true"><use href="#i-mais"/></svg>Nova pauta</button>
+              <!-- Criar em diálogo (02_DESIGN §8.3, issue #132): "Nova pauta" abre o diálogo, no mesmo lugar de "Novo
+                   produto". Sem conteudo.criar (revisor), o botão fica em aria-disabled e o motivo na linha própria
+                   (.motivo-acao), no padrão da issue #60. -->
+              <div class="acoes-tela acoes-nova-pauta">
+                <button type="button" class="botao primario" data-abrir-nova-pauta><svg class="icone" aria-hidden="true"><use href="#i-mais"/></svg>Nova pauta</button>
+                <p class="motivo-acao" id="motivo-nova-pauta" data-motivo-nova-pauta></p>
               </div>
             </header>
 
@@ -448,7 +452,7 @@
               <div class="estado-vazio-texto">
                 <p><strong>Nenhuma pauta na fila.</strong></p>
                 <p class="nota">Cadastre a primeira pauta; ela aparece aqui assim que for criada.</p>
-                <button type="button" class="botao secundario" data-ir-vista="nova-pauta" data-requer="criar"><svg class="icone" aria-hidden="true"><use href="#i-mais"/></svg>Criar a primeira pauta</button>
+                <button type="button" class="botao secundario" data-abrir-nova-pauta data-requer="criar"><svg class="icone" aria-hidden="true"><use href="#i-mais"/></svg>Criar a primeira pauta</button>
               </div>
             </div>
             <div class="estado-tela faixa faixa-erro" data-estado-tela="erro" role="alert" hidden>
@@ -806,96 +810,7 @@
             </div>
           </section>
 
-          <!-- Vista: nova pauta (modos e limites do código atual) -->
-          <section class="vista" id="vista-nova-pauta" data-vista="nova-pauta" aria-labelledby="titulo-nova-pauta" hidden>
-            <a class="voltar voltar-vista" href="#vista-fila" data-ir-vista="fila"><svg class="icone" aria-hidden="true"><use href="#i-voltar"/></svg>Fila editorial</a>
-            <header class="cabecalho-tela">
-              <div class="titulo-tela">
-                <h3 id="titulo-nova-pauta" tabindex="-1">Nova pauta</h3>
-                <p class="orientacao">O Apollo extrai a fonte, gera artigo, SEO e imagem e coloca na fila para revisão.</p>
-              </div>
-            </header>
-            <form class="formulario-pauta" id="formulario-pauta" novalidate aria-labelledby="titulo-nova-pauta">
-              <div class="faixa faixa-erro resumo-erros" id="erros-pauta" role="alert" hidden>
-                <svg class="icone" aria-hidden="true"><use href="#i-erro"/></svg>
-                <p></p>
-              </div>
-              <div class="selecao" data-selecao id="selecao-site-pauta" data-valor="" data-vazio="Escolha o site">
-                <span class="rotulo-campo" id="rotulo-site-pauta">Site de destino</span>
-                <button type="button" class="selecao-gatilho" id="site-pauta" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="rotulo-site-pauta valor-site-pauta" aria-describedby="erro-site-pauta"><span class="selecao-valor" id="valor-site-pauta">Escolha o site</span><svg class="icone" aria-hidden="true"><use href="#i-baixo"/></svg></button>
-                <div class="selecao-painel" hidden>
-                  <ul role="listbox" tabindex="-1" aria-labelledby="rotulo-site-pauta" data-opcoes-sites></ul>
-                </div>
-                <p class="erro-campo" id="erro-site-pauta" hidden><svg class="icone" aria-hidden="true"><use href="#i-erro"/></svg><span></span></p>
-              </div>
-              <fieldset class="segmentado" data-modo-pauta>
-                <legend>Fonte</legend>
-                <label><input type="radio" name="modo-pauta" value="urls" checked><span>URLs</span></label>
-                <label><input type="radio" name="modo-pauta" value="texto"><span>Colar texto</span></label>
-                <label><input type="radio" name="modo-pauta" value="assunto"><span>Assunto</span></label>
-                <label><input type="radio" name="modo-pauta" value="importacao"><span>Importar do blog</span></label>
-              </fieldset>
-
-              <div data-modo-campos="urls">
-                <div class="campo">
-                  <label for="pauta-urls">URLs, uma por linha</label>
-                  <textarea id="pauta-urls" class="mono" rows="6" aria-describedby="contagem-urls erro-pauta-urls"></textarea>
-                  <p class="ajuda" id="contagem-urls" aria-live="polite"></p>
-                  <p class="erro-campo" id="erro-pauta-urls" hidden><svg class="icone" aria-hidden="true"><use href="#i-erro"/></svg><span></span></p>
-                </div>
-              </div>
-              <div data-modo-campos="texto" hidden>
-                <div class="campo">
-                  <label for="pauta-titulo-fonte">Título da fonte</label>
-                  <input type="text" id="pauta-titulo-fonte" maxlength="200" aria-describedby="erro-pauta-titulo-fonte">
-                  <p class="erro-campo" id="erro-pauta-titulo-fonte" hidden><svg class="icone" aria-hidden="true"><use href="#i-erro"/></svg><span></span></p>
-                </div>
-                <div class="campo">
-                  <label for="pauta-texto">Texto da fonte</label>
-                  <textarea id="pauta-texto" rows="8" aria-describedby="contagem-texto erro-pauta-texto"></textarea>
-                  <p class="ajuda" id="contagem-texto" aria-live="polite"></p>
-                  <p class="erro-campo" id="erro-pauta-texto" hidden><svg class="icone" aria-hidden="true"><use href="#i-erro"/></svg><span></span></p>
-                </div>
-                <div class="campo">
-                  <label for="pauta-referencia">Referência (opcional)</label>
-                  <input type="text" id="pauta-referencia" maxlength="500" aria-describedby="ajuda-referencia">
-                  <p class="ajuda" id="ajuda-referencia">Por exemplo: “Release da montadora, 20/11/2026”. Até 500 caracteres.</p>
-                </div>
-              </div>
-              <div data-modo-campos="assunto" hidden>
-                <div class="campo">
-                  <label for="pauta-temas">Temas, um por linha</label>
-                  <textarea id="pauta-temas" rows="5" aria-describedby="ajuda-temas erro-pauta-temas"></textarea>
-                  <p class="ajuda" id="ajuda-temas">Até 20 temas por lote, com 5 a 200 caracteres cada. Confira as afirmações antes de aprovar o artigo.</p>
-                  <p class="erro-campo" id="erro-pauta-temas" hidden><svg class="icone" aria-hidden="true"><use href="#i-erro"/></svg><span></span></p>
-                </div>
-                <div class="campo">
-                  <label for="pauta-orientacoes">Orientações (opcional)</label>
-                  <textarea id="pauta-orientacoes" rows="3" maxlength="1000" aria-describedby="ajuda-orientacoes"></textarea>
-                  <p class="ajuda" id="ajuda-orientacoes">O texto será orientativo e deixará um marcador onde faltar um dado. Preços sem fonte bloqueiam a aprovação. Até 1.000 caracteres.</p>
-                </div>
-              </div>
-              <div data-modo-campos="importacao" hidden>
-                <p class="ajuda" data-importacao-sem-site>Escolha o site para ver as opções de importação.</p>
-                <fieldset class="grupo-campos" data-importacao-lista hidden>
-                  <legend data-legenda-artigos>Artigos do blog</legend>
-                  <ul class="lista-artigos" data-lista-artigos></ul>
-                  <p class="ajuda" data-contagem-artigos aria-live="polite"></p>
-                </fieldset>
-                <div class="campo" data-importacao-urls hidden>
-                  <label for="pauta-urls-artigos">URLs dos artigos, uma por linha</label>
-                  <textarea id="pauta-urls-artigos" class="mono" rows="5" aria-describedby="ajuda-urls-artigos erro-pauta-urls-artigos"></textarea>
-                  <p class="ajuda" id="ajuda-urls-artigos">Este site não tem WordPress pareado: informe até 20 URLs HTTP ou HTTPS de artigos dele.</p>
-                  <p class="erro-campo" id="erro-pauta-urls-artigos" hidden><svg class="icone" aria-hidden="true"><use href="#i-erro"/></svg><span></span></p>
-                </div>
-              </div>
-              <p class="nota">Quatro modos, como no código (<code>nova-pauta.ts</code> e <code>CriarPautasEntrada</code>) e no <code>02_DESIGN.md</code> §15: URLs http ou https, até 50 por lote; texto com título de 3 a 200 caracteres e no mínimo 200 de corpo; até 20 temas de 5 a 200 caracteres; até 20 artigos importados do site escolhido. Vídeo não é modo de pauta: nasce do artigo aprovado, no Módulo de Mídia.</p>
-              <div class="acoes-formulario">
-                <a class="botao terciario" href="#vista-fila" data-ir-vista="fila">Cancelar</a>
-                <button type="submit" class="botao primario" data-criar-pauta>Criar pauta</button>
-              </div>
-            </form>
-          </section>
+          <!-- Nova pauta não é mais vista (issue #132): virou o diálogo #dialogo-nova-pauta, aberto pela Fila editorial. -->
 
           <!-- Vista: publicar (versão aprovada) -->
           <section class="vista" id="vista-publicar" data-vista="publicar" aria-labelledby="titulo-publicar-vista" hidden>
@@ -1917,7 +1832,7 @@
       <h4 class="titulo-bloco-menor">Experimente</h4>
       <div class="barra-experimente">
         <button type="button" class="botao primario" data-demo-salvar><svg class="icone" aria-hidden="true"><use href="#i-salvar"/></svg>Salvar rascunho</button>
-        <button type="button" class="botao secundario" data-ir-vista="nova-pauta"><svg class="icone" aria-hidden="true"><use href="#i-mais"/></svg>Nova pauta</button>
+        <button type="button" class="botao secundario" data-abrir-nova-pauta><svg class="icone" aria-hidden="true"><use href="#i-mais"/></svg>Nova pauta</button>
         <button type="button" class="botao terciario" data-abrir-dialogo="dialogo-info">Sobre os dados</button>
         <button type="button" class="botao perigo" data-confirmar="excluir-pauta"><svg class="icone" aria-hidden="true"><use href="#i-excluir"/></svg>Excluir pauta</button>
         <span class="com-dica">
@@ -2474,6 +2389,35 @@
         <li>Até 767 px: painel inferior, ou tela inteira no formulário, com cabeçalho fixo (título e X) e botões fixos na base; só o conteúdo rola.</li>
       </ul>
 
+      <!-- Issue #132 (02_DESIGN §8.3): a regra de criar e editar, com os dois casos lado a lado. -->
+      <h3 class="titulo-bloco" id="criar-em-dialogo">Criar em diálogo, editar onde o objeto mora</h3>
+      <p class="nota nota-larga">Todo “Novo” do painel abre um diálogo com o mínimo para o objeto existir, pelo botão primário no cabeçalho da lista, sempre no mesmo lugar. Criação não é item de menu. Quem não pode criar vê o botão indisponível, com o motivo na linha própria (issue #60). Endereço antigo de criação abre a lista com o diálogo aberto.</p>
+      <div class="casos-criacao">
+        <section class="caso-criacao" aria-labelledby="titulo-caso-pagina">
+          <h4 id="titulo-caso-pagina">Objeto com página própria: pauta</h4>
+          <ol class="passos-caso">
+            <li><strong>Criar:</strong> “Nova pauta”, no cabeçalho da Fila editorial, abre o diálogo amplo com o site e os quatro modos. O corpo rola e os botões ficam sempre visíveis; no celular, tela inteira.</li>
+            <li><strong>Depois de criar:</strong> o diálogo mostra quantas pautas foram criadas e quais já estavam na fila. “Ver na fila” fecha, e a fila destaca as novas, com o foco na primeira.</li>
+            <li><strong>Editar:</strong> na página da pauta (revisão), tela interna da Fila editorial.</li>
+          </ol>
+          <button type="button" class="botao secundario" data-abrir-nova-pauta><svg class="icone" aria-hidden="true"><use href="#i-mais"/></svg>Nova pauta</button>
+        </section>
+        <section class="caso-criacao" aria-labelledby="titulo-caso-simples">
+          <h4 id="titulo-caso-simples">Objeto sem página própria: produto</h4>
+          <ol class="passos-caso">
+            <li><strong>Criar:</strong> “Novo produto”, no cabeçalho de Produtos, abre o diálogo com o mínimo para o produto existir.</li>
+            <li><strong>Depois de criar:</strong> o diálogo fecha, a lista volta com o produto novo destacado e com o foco, e o aviso diz o que foi criado.</li>
+            <li><strong>Editar:</strong> no mesmo diálogo da criação, pelo “Editar” da linha.</li>
+          </ol>
+          <button type="button" class="botao secundario" data-ir-vista="marketplace-produtos">Ver Produtos</button>
+        </section>
+      </div>
+      <ul class="regras-uso regras-compactas" role="list">
+        <li>Item novo: fundo de seleção na linha e a marcação “Nova” ou “Novo” ao lado do nome, até a pessoa sair da lista. O foco vai para o primeiro item novo: o nome, quando ele abre o objeto, ou o “Editar” da linha, quando o nome é só texto (usuário).</li>
+        <li>Fechar com qualquer coisa digitada ou escolhida pede “Descartar as alterações?”, como nos demais diálogos de formulário.</li>
+        <li>Personagem e site também têm página própria. O site já abre a página dele ao ser cadastrado; o Novo personagem em diálogo fica para a etapa seguinte da issue #132, porque o rascunho ainda exige a identidade completa.</li>
+      </ul>
+
       <!-- Issues #58 e #60: resolver achados da validação e barra de ações com o motivo em linha própria. -->
       <h3 class="titulo-bloco" id="resolver-achados">Resolver achados da validação</h3>
       <p class="nota nota-larga">Cada bloqueio ou atenção da checagem vem com “Resolver”: a solução certa para o caso, prévia de antes e depois e confirmação. Toda resolução cria versão nova, entra no histórico e valida de novo. O que exige dado vem de você ou da fonte: o Apollo recusa número, preço, medida ou ano novos vindos da IA, e o marcador [CONFERIR] só sai por escolha sua; afirmação sem número você confere na prévia. “Resolver todos” só reúne o que não depende de dado humano. O mesmo componente serve depois ao roteiro e à legenda do vídeo. Dados de demonstração; nada é gravado.</p>
@@ -2722,10 +2666,10 @@
             </tr>
             <tr>
               <th scope="row">Nova pauta</th>
-              <td>Quatro modos no §15 (URLs, Colar texto, Assunto e Importar do blog).</td>
+              <td>Quatro modos no §15 (URLs, Colar texto, Assunto e Importar do blog), em diálogo da Fila editorial (§8.3).</td>
               <td>Quatro modos; a importação acompanha o site.</td>
-              <td>Igual ao código; vídeo não é modo de pauta (ADR-010).</td>
-              <td><span class="situacao">Vigente</span>§15 atualizado nesta rodada.</td>
+              <td>Diálogo amplo aberto pela Fila editorial, sem item de menu; vídeo não é modo de pauta (ADR-010).</td>
+              <td><span class="situacao">Vigente</span>Diálogo desde a issue #132.</td>
             </tr>
             <tr>
               <th scope="row">Navegação por módulo</th>
@@ -3106,6 +3050,116 @@
     <div class="acoes-dialogo">
       <div class="acoes-padrao"><button type="button" class="botao secundario" data-fechar-dialogo autofocus>Fechar</button></div>
     </div>
+  </dialog>
+
+  <!-- Conteúdo › Fila editorial: Nova pauta em diálogo (issue #132, 02_DESIGN §8.3). Diálogo amplo: corpo que rola e
+       ações fixas no rodapé; no celular, tela inteira. Os quatro modos e os limites de CriarPautasEntrada, como em
+       dialogo-nova-pauta.ts no painel. Ao criar, o resultado aparece no próprio diálogo antes de fechar. -->
+  <dialog id="dialogo-nova-pauta" class="dialogo-amplo" aria-labelledby="titulo-nova-pauta" aria-describedby="descricao-nova-pauta" data-confirma-descarte>
+    <form class="estrutura-dialogo" id="formulario-pauta" novalidate>
+      <div class="cabecalho-dialogo">
+        <div>
+          <h3 id="titulo-nova-pauta">Nova pauta</h3>
+          <p id="descricao-nova-pauta">O Apollo extrai a fonte, gera artigo, SEO e imagem e coloca na fila para revisão.</p>
+        </div>
+        <button type="button" class="botao terciario so-icone" aria-label="Fechar" data-fechar-dialogo><svg class="icone" aria-hidden="true"><use href="#i-fechar"/></svg></button>
+      </div>
+      <div class="corpo-dialogo" data-corpo-nova-pauta>
+        <div class="faixa faixa-erro resumo-erros" id="erros-pauta" role="alert" hidden>
+          <svg class="icone" aria-hidden="true"><use href="#i-erro"/></svg>
+          <p></p>
+        </div>
+        <div class="selecao" data-selecao id="selecao-site-pauta" data-valor="" data-vazio="Escolha o site">
+          <span class="rotulo-campo" id="rotulo-site-pauta">Site de destino</span>
+          <button type="button" class="selecao-gatilho" id="site-pauta" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="rotulo-site-pauta valor-site-pauta" aria-describedby="erro-site-pauta"><span class="selecao-valor" id="valor-site-pauta">Escolha o site</span><svg class="icone" aria-hidden="true"><use href="#i-baixo"/></svg></button>
+          <div class="selecao-painel" hidden>
+            <ul role="listbox" tabindex="-1" aria-labelledby="rotulo-site-pauta" data-opcoes-sites></ul>
+          </div>
+          <p class="erro-campo" id="erro-site-pauta" hidden><svg class="icone" aria-hidden="true"><use href="#i-erro"/></svg><span></span></p>
+        </div>
+        <fieldset class="segmentado" data-modo-pauta>
+          <legend>Fonte</legend>
+          <label><input type="radio" name="modo-pauta" value="urls" checked><span>URLs</span></label>
+          <label><input type="radio" name="modo-pauta" value="texto"><span>Colar texto</span></label>
+          <label><input type="radio" name="modo-pauta" value="assunto"><span>Assunto</span></label>
+          <label><input type="radio" name="modo-pauta" value="importacao"><span>Importar do blog</span></label>
+        </fieldset>
+
+        <div data-modo-campos="urls">
+          <div class="campo">
+            <label for="pauta-urls">URLs, uma por linha</label>
+            <textarea id="pauta-urls" class="mono" rows="6" aria-describedby="contagem-urls erro-pauta-urls"></textarea>
+            <p class="ajuda" id="contagem-urls" aria-live="polite"></p>
+            <p class="erro-campo" id="erro-pauta-urls" hidden><svg class="icone" aria-hidden="true"><use href="#i-erro"/></svg><span></span></p>
+          </div>
+        </div>
+        <div data-modo-campos="texto" hidden>
+          <div class="campo">
+            <label for="pauta-titulo-fonte">Título da fonte</label>
+            <input type="text" id="pauta-titulo-fonte" maxlength="200" aria-describedby="erro-pauta-titulo-fonte">
+            <p class="erro-campo" id="erro-pauta-titulo-fonte" hidden><svg class="icone" aria-hidden="true"><use href="#i-erro"/></svg><span></span></p>
+          </div>
+          <div class="campo">
+            <label for="pauta-texto">Texto da fonte</label>
+            <textarea id="pauta-texto" rows="8" aria-describedby="contagem-texto erro-pauta-texto"></textarea>
+            <p class="ajuda" id="contagem-texto" aria-live="polite"></p>
+            <p class="erro-campo" id="erro-pauta-texto" hidden><svg class="icone" aria-hidden="true"><use href="#i-erro"/></svg><span></span></p>
+          </div>
+          <div class="campo">
+            <label for="pauta-referencia">Referência (opcional)</label>
+            <input type="text" id="pauta-referencia" maxlength="500" aria-describedby="ajuda-referencia">
+            <p class="ajuda" id="ajuda-referencia">Por exemplo: “Release da montadora, 20/11/2026”. Até 500 caracteres.</p>
+          </div>
+        </div>
+        <div data-modo-campos="assunto" hidden>
+          <div class="campo">
+            <label for="pauta-temas">Temas, um por linha</label>
+            <textarea id="pauta-temas" rows="5" aria-describedby="ajuda-temas erro-pauta-temas"></textarea>
+            <p class="ajuda" id="ajuda-temas">Até 20 temas por lote, com 5 a 200 caracteres cada. Confira as afirmações antes de aprovar o artigo.</p>
+            <p class="erro-campo" id="erro-pauta-temas" hidden><svg class="icone" aria-hidden="true"><use href="#i-erro"/></svg><span></span></p>
+          </div>
+          <div class="campo">
+            <label for="pauta-orientacoes">Orientações (opcional)</label>
+            <textarea id="pauta-orientacoes" rows="3" maxlength="1000" aria-describedby="ajuda-orientacoes"></textarea>
+            <p class="ajuda" id="ajuda-orientacoes">O texto será orientativo e deixará um marcador onde faltar um dado. Preços sem fonte bloqueiam a aprovação. Até 1.000 caracteres.</p>
+          </div>
+        </div>
+        <div data-modo-campos="importacao" hidden>
+          <p class="ajuda" data-importacao-sem-site>Escolha o site para ver as opções de importação.</p>
+          <fieldset class="grupo-campos" data-importacao-lista hidden>
+            <legend data-legenda-artigos>Artigos do blog</legend>
+            <ul class="lista-artigos" data-lista-artigos></ul>
+            <p class="ajuda" data-contagem-artigos aria-live="polite"></p>
+          </fieldset>
+          <div class="campo" data-importacao-urls hidden>
+            <label for="pauta-urls-artigos">URLs dos artigos, uma por linha</label>
+            <textarea id="pauta-urls-artigos" class="mono" rows="5" aria-describedby="ajuda-urls-artigos erro-pauta-urls-artigos"></textarea>
+            <p class="ajuda" id="ajuda-urls-artigos">Este site não tem WordPress pareado: informe até 20 URLs HTTP ou HTTPS de artigos dele.</p>
+            <p class="erro-campo" id="erro-pauta-urls-artigos" hidden><svg class="icone" aria-hidden="true"><use href="#i-erro"/></svg><span></span></p>
+          </div>
+        </div>
+      </div>
+      <!-- Resultado do lote (§8.3): criadas e duplicadas ignoradas, no próprio diálogo; "Ver na fila" fecha e a fila
+           destaca as novas, com o foco na primeira. -->
+      <div class="corpo-dialogo resultado-pautas" data-resultado-pauta role="status" hidden></div>
+      <div class="acoes-dialogo">
+        <div class="acoes-padrao">
+          <button type="button" class="botao secundario" data-fechar-dialogo>Cancelar</button>
+          <button type="submit" class="botao primario" data-criar-pauta>Criar pauta</button>
+        </div>
+        <div class="acoes-padrao" data-acoes-resultado-pauta hidden>
+          <button type="button" class="botao secundario" data-criar-mais-pautas>Criar mais pautas</button>
+          <button type="button" class="botao primario" data-ver-na-fila>Ver na fila</button>
+        </div>
+        <div class="confirmar-descarte" role="alert" hidden>
+          <p>Há alterações não salvas. Descartar as alterações?</p>
+          <div class="acoes-padrao">
+            <button type="button" class="botao secundario" data-continuar-editando>Continuar editando</button>
+            <button type="button" class="botao perigo" data-descartar>Descartar alterações</button>
+          </div>
+        </div>
+      </div>
+    </form>
   </dialog>
 
   <!-- Marketplace › Produtos (issue #76): cadastro e edição do produto, só ADMIN. -->

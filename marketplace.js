@@ -257,6 +257,8 @@
   const botaoNovo = vista.querySelector('[data-mkt-novo]');
   const POR_PAGINA = 5;
   let pagina = 1;
+  // Produto recém-cadastrado (02_DESIGN §8.3, issue #132): destacado na lista, com a marcação "Novo".
+  let produtoNovo = null;
 
   // Filtros com a largura da opção mais longa, como o <select> nativo do ap-selecao no painel (e não a do
   // valor escolhido): as opções ficam empilhadas, invisíveis, na mesma célula do valor (.mkt-medida-selecao).
@@ -328,10 +330,13 @@
       if (p.ativo && pode('marketplace.produtos.desativar'))
         acoes.push(el('button', { type: 'button', class: 'botao terciario compacto', 'data-mkt-desativar': p.id, 'aria-label': `Desativar ${p.nome}` }, 'Desativar'));
       if (!p.ativo) acoes.push(el('span', { class: 'mkt-metadados' }, `Desativado em ${p.desativadoEm.toLocaleDateString('pt-BR')}`));
-      return el('tr', { class: p.ativo ? '' : 'mkt-inativo' },
+      const novo = p.id === produtoNovo;
+      return el('tr', { class: [p.ativo ? '' : 'mkt-inativo', novo ? 'item-novo' : ''].filter(Boolean).join(' ') },
         el('th', { scope: 'row' }, el('div', { class: 'mkt-produto' }, miniatura(p),
           el('div', { class: 'mkt-produto-texto' },
-            el('button', { type: 'button', class: 'mkt-nome', 'data-mkt-ver': p.id }, p.nome),
+            novo
+              ? el('span', {}, el('button', { type: 'button', class: 'mkt-nome', 'data-mkt-ver': p.id }, p.nome), el('span', { class: 'etiqueta-neutra' }, 'Novo'))
+              : el('button', { type: 'button', class: 'mkt-nome', 'data-mkt-ver': p.id }, p.nome),
             el('span', { class: 'mkt-metadados' }, hostDe(p.urlProduto))))),
         el('td', { 'data-rotulo': 'Loja e site' }, NOMES_LOJA[p.loja], el('span', { class: 'mkt-metadados mkt-bloco' }, curto(p.site))),
         el('td', { 'data-rotulo': 'Link de afiliado' }, etiquetaEstado(p.estadoLink), el('span', { class: 'mkt-metadados mkt-bloco' }, textoConferencia(p))),
@@ -696,8 +701,10 @@
     } else {
       alvo = produto(`novo-${Date.now()}`, { site: campos.site.dataset.valor, loja: lojaAtual(), ...dados });
       produtos.push(alvo);
+      produtoNovo = alvo.id;
       pagina = 1;
-      toast = { titulo: 'Produto cadastrado', texto: link.origem === 'MONTADO' ? `Link de afiliado montado com a tag ${alvo.identificador}.` : 'Link de afiliado conferido e guardado.' };
+      // O aviso diz o que foi criado (§8.3): o nome do produto e como o link ficou.
+      toast = { titulo: 'Produto cadastrado', texto: link.origem === 'MONTADO' ? `${alvo.nome}: link de afiliado montado com a tag ${alvo.identificador}.` : `${alvo.nome}: link de afiliado conferido e guardado.` };
     }
     dialogoProduto.alterado = false;
     dialogoProduto.close('salvo');
